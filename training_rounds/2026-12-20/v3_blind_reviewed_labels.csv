@@ -1,0 +1,15 @@
+video_id,frame_index,branch_label,positive_ids,negative_ids,invalid_ids,label_source,review_note
+11100355,0,recommend,1;2,,,user_scope_assistant_candidate_mapping_2026-12-20,Two individually recognizable meerkats at start
+11100355,125,recommend,1,,2,user_scope_assistant_candidate_mapping_2026-12-20,Right animal is individually selectable; #2 is merged group and must not stand for a single identity
+11100355,275,recommend,2,,1;3,user_scope_assistant_candidate_mapping_2026-12-20,Right rear animal separately visible; #1 and #3 cover multiple animals
+11100355,350,recommend,1,,2;3,user_scope_assistant_candidate_mapping_2026-12-20,Rear right animal individually visible; other boxes mix neighboring animals
+13392523,0,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,Pure landscape; no independently followable subject
+13392523,250,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,Pure landscape; no independently followable subject
+13392523,492,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,Pure landscape; no independently followable subject
+ScreenRecording,0,invalid_candidate,,,1,user_scope_assistant_candidate_mapping_2026-12-20,Person is visible but only available candidate covers broad partial screen; no valid individual box
+ScreenRecording,180,recommend,1;4,,2;3,user_scope_assistant_candidate_mapping_2026-12-20,Cat #1 and visible person #4; other boxes contain overlapping subjects
+ScreenRecording,240,recommend,1,,2;3,user_scope_assistant_candidate_mapping_2026-12-20,Left cat separately selectable; #2 combines cats and #3 combines person with cat
+ScreenRecording,300,invalid_candidate,,5,3,user_scope_assistant_candidate_mapping_2026-12-20,Top navigation #5 must never become a subject; cat candidate #3 mixes multiple animals
+ScreenRecording,420,recommend,3,4,2,user_scope_assistant_candidate_mapping_2026-12-20,Left cat #3 separately visible; top navigation #4 is UI; #2 mixes subjects
+ScreenRecording,540,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,Scene content is obscured; only candidate #1 is static top navigation UI
+ScreenRecording,719,invalid_candidate,,1;2;3;4;5,,user_scope_assistant_candidate_mapping_2026-12-20,Person visible but only small candidates are bottom preview thumbnails; no suitable person box

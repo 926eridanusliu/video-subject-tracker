@@ -1,0 +1,48 @@
+{
+  "round": "2026-12-20_new_three",
+  "model_state": "frozen_v1_no_retraining",
+  "entry_script_sha256": "5e709d6688b5eee343dbb1adff00fc723f64f3110c870730269beff92daee68b",
+  "editorial_model_sha256": "5cc9150bff7c14f4edf661bc48695f6e2a6ce0e6dbcb145d5dee3d4d0d48ba22",
+  "videos": [
+    {
+      "id": "14610038",
+      "filename": "14610038_2160_3840_30fps.mp4",
+      "sha256": "4e36f65e0c997dd2d84ebdecf9594d8b3e86a8cc2339eaf02d70c9707b6e3ad1",
+      "checkpoints": 19,
+      "decisions": {
+        "uncertain": 3,
+        "recommend": 16
+      },
+      "visible_recommendation_checkpoints": 16,
+      "read_or_inference_errors": 0,
+      "review_state": "awaiting_human_labels"
+    },
+    {
+      "id": "16998676",
+      "filename": "16998676_3840_2160_30fps.mp4",
+      "sha256": "407e598bc2507740b1623ca43a8e4718df6f4990f5fb58c92b3cba411c18e981",
+      "checkpoints": 14,
+      "decisions": {
+        "recommend": 5,
+        "uncertain": 9
+      },
+      "visible_recommendation_checkpoints": 5,
+      "read_or_inference_errors": 0,
+      "review_state": "awaiting_human_labels"
+    },
+    {
+      "id": "17483697",
+      "filename": "17483697_3840_2160_30fps.mp4",
+      "sha256": "22ba5a4dd105393990ac131ca1d6506e1cd375b5db323e885d771b77c621e258",
+      "checkpoints": 16,
+      "decisions": {
+        "uncertain": 5,
+        "recommend": 10,
+        "none": 1
+      },
+      "visible_recommendation_checkpoints": 10,
+      "read_or_inference_errors": 0,
+      "review_state": "awaiting_human_labels"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "purpose": "untouched holdout for the next prospective blind evaluation; source bytes and metadata only; no decoding or frame inspection before candidate freeze",
+  "videos": [
+    {
+      "filename": "ScreenRecording_12-20-2026 13-06-18_1.MP4",
+      "size_bytes": 41382842,
+      "sha256": "180f1b4ff2aae194a8566e2b46be302f4239bc4fc2da4efc74299c7920a3cef7"
+    },
+    {
+      "filename": "17564564_3840_2160_30fps.mp4",
+      "size_bytes": 37236186,
+      "sha256": "bbe4599199db74dbada1c41b118d38393539f98326136bec92f50295aeedcecf"
+    },
+    {
+      "filename": "17179777_3840_2160_30fps.mp4",
+      "size_bytes": 35930798,
+      "sha256": "cb9a34e6e29a104c09b0c01de3c47c3163e94d803f1c9ed23b63ccde0edca8a9"
+    },
+    {
+      "filename": "17564603_3840_2160_30fps.mp4",
+      "size_bytes": 48941031,
+      "sha256": "91d6d2478649a192b1b291d0ce193bdfcf1a1adc3922f63929d03edbb2ceea0f"
+    }
+  ]
+}

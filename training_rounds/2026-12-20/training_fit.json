@@ -1,0 +1,38 @@
+[
+  {
+    "group": "old_before",
+    "cases": 20,
+    "branch_matches": 20,
+    "positive_cases": 11,
+    "positive_cases_selected": 11,
+    "explicit_negative_leaks": 0,
+    "note": "Training cases only; not independent accuracy"
+  },
+  {
+    "group": "new_before",
+    "cases": 14,
+    "branch_matches": 6,
+    "positive_cases": 6,
+    "positive_cases_selected": 4,
+    "explicit_negative_leaks": 5,
+    "note": "Training cases only; not independent accuracy"
+  },
+  {
+    "group": "old_after",
+    "cases": 20,
+    "branch_matches": 20,
+    "positive_cases": 11,
+    "positive_cases_selected": 11,
+    "explicit_negative_leaks": 0,
+    "note": "Training cases only; not independent accuracy"
+  },
+  {
+    "group": "new_after",
+    "cases": 14,
+    "branch_matches": 12,
+    "positive_cases": 6,
+    "positive_cases_selected": 6,
+    "explicit_negative_leaks": 0,
+    "note": "Training cases only; not independent accuracy"
+  }
+]

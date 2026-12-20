@@ -1,0 +1,3 @@
+video_id,frame_index,script_version,candidate_id,source,review_label,review_source,note
+11100355,125,v32,2,maskrcnn,invalid_composite,user_2026-12-20,"Central box mixes multiple meerkats; do not present it as one individual"
+ScreenRecording,420,v32,3,maskrcnn,recommend_person_face,user_2026-12-20,"A clear face-only box may represent the visible person"

@@ -9,3 +9,5 @@ __pycache__/
 *.webm
 *.pt
 !model/editorial_v1.pt
+!model/editorial_v2_candidate.pt
+!model/editorial_v3_candidate.pt

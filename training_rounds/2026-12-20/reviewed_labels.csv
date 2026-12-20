@@ -1,0 +1,15 @@
+video_id,frame_index,branch_label,positive_ids,negative_ids,invalid_ids,label_source,review_note
+14610038,60,recommend,1,,,user_scope_assistant_candidate_mapping_2026-12-20,Cat clearly visible at 2s; prefer tighter candidate 1 over duplicate 2
+14610038,270,recommend,1,,2,user_scope_assistant_candidate_mapping_2026-12-20,Identity remains cat; candidate 2 includes too much ground; use candidate 1
+16998676,0,recommend,2;4,,,user_scope_assistant_candidate_mapping_2026-12-20,Recommend both visible tents
+16998676,30,recommend,1;2,,,user_scope_assistant_candidate_mapping_2026-12-20,Recommend both visible tents
+16998676,60,recommend,1;2,,,user_scope_assistant_candidate_mapping_2026-12-20,Recommend both visible tents
+16998676,90,recommend,1,,,user_scope_assistant_candidate_mapping_2026-12-20,Keep the still-visible tent
+16998676,120,none,,,,user_scope_assistant_candidate_mapping_2026-12-20,Tents out of view
+16998676,240,none,,,,user_scope_assistant_candidate_mapping_2026-12-20,Tents out of view
+16998676,374,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,Reject tiny false subject at final frame
+17483697,0,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,Landscape has no isolated text target
+17483697,120,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,Landscape has no isolated text target
+17483697,150,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,Reject broad mountain region
+17483697,240,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,Reject broad mountain region
+17483697,420,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,Reject broad mountain region

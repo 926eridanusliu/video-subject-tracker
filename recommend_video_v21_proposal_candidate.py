@@ -1,0 +1,1406 @@
+"""Experimental v3 ranker with a second detector for crowded candidates.
+
+Run with ``python recommend_video_v21_proposal_candidate.py VIDEO.mp4 --output-dir OUTPUT``.
+This is an unpromoted experiment. The browser application continues to use v17.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+import os
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+from PIL import Image
+from torchvision.models.detection import (
+    FasterRCNN_MobileNet_V3_Large_FPN_Weights,
+    SSDLite320_MobileNet_V3_Large_Weights,
+    fasterrcnn_mobilenet_v3_large_fpn,
+    ssdlite320_mobilenet_v3_large,
+)
+
+HERE = Path(__file__).resolve().parent
+WORK = Path(os.environ.get("EDITORIAL_WORK_ROOT", str(HERE / "data")))
+ROOT = HERE
+sys.path.insert(0, str(ROOT))
+from day6_visual_features import encode_frame
+from day8_pretrained_ranker import candidate_geometry
+from day9_editorial_train import EditorialNet
+from day9_editorial_online import output as model_output, overlap
+
+MODEL_SHA256 = "ced2c177abf8e3d1f7b6830689e299acfbbdc4052aba805510caf91f2287b83d"
+BRANCH_LABELS = ["recommend", "none", "invalid_candidate", "out_of_scope"]
+RULES = {
+    "frame_max_side": 960,
+    "detector_score_min": 0.25,
+    "candidate_cap": 8,
+    "duplicate_iou": 0.8,
+    "frame_area_max": 0.6,
+    "max_independent_recommendations": 5,
+    "near_black_fraction_min": 0.99,
+    "tracker": "OpenCV TrackerMIL",
+    "purple_component_experimental": True,
+    "online_match_iou_min": 0.10,
+    "online_duplicate_iou": 0.55,
+    "tracker_appearance_min": 0.55,
+    "carry_appearance_min": 0.82,
+    "carry_visible_conflict_iou": 0.15,
+    "carry_max_missing_checkpoints": 1,
+    "dormant_max_missing_checkpoints": 5,
+    "tracker_max_center_shift_fraction": 0.18,
+    "carry_max_center_shift_fraction": 0.05,
+    "carry_visual_similarity_min": 0.50,
+    "late_start_abstain_checkpoints": 2,
+    "late_start_probe_growth_ratio": 1.50,
+    "late_start_relative_peak_ratio": 0.25,
+    "late_start_probe_match_iou": 0.10,
+    "late_start_probe_center_shift_fraction": 0.08,
+    "opencv_rng_seed": 19,
+    "local_alternative_iou_min": 0.10,
+    "local_alternative_score_gain_min": 0.05,
+    "local_alternative_aspect_ratio_factor_min": 1.8,
+    "rpn_sparse_rescue": True,
+    "sparse_branch_override": True,
+    "paired_part_whole_proposal": True,
+    "fragmentary_start_guard": True,
+    "track_identity_appearance_guard": True,
+    "mature_track_size_collapse_guard": True,
+    "portrait_interface_guard": True,
+    "ssd_crowded_rescue": True,
+}
+TIMELINE_FIELDS = [
+    "time_s", "frame_index", "read_status", "decision", "model_decision",
+    "model_selected_candidate_ids", "online_recommended_candidate_ids",
+    "online_track_ids", "active_track_ids", "candidate_count", "candidates_json",
+    "tracks_json", "branch_scores_uncalibrated", "near_black_source_frame",
+    "tracking_lost_ids_since_previous_checkpoint", "tracker_init_errors",
+    "preview_file", "is_video_end", "error", "online_carry_track_ids",
+    "hidden_track_ids", "retired_track_ids", "startup_mode",
+    "startup_rejected_candidate_ids", "new_track_ids_at_checkpoint", "decision_reason",
+    "interface_rejected_candidate_ids", "merged_rejected_candidate_ids",
+    "policy_selected_candidate_ids",
+]
+CANDIDATE_FIELDS = [
+    "time_s", "frame_index", "candidate_id", "source", "box_x1", "box_y1",
+    "box_x2", "box_y2", "proposal_score_uncalibrated",
+    "editorial_score_uncalibrated", "model_selected", "online_recommended",
+    "stable_track_id", "startup_rejected", "policy_selected", "detector_label",
+]
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def model_path(explicit: Path | None) -> Path:
+    paths = [explicit] if explicit else [HERE / "model" / "editorial_v3_candidate.pt"]
+    matching = [p for p in paths if p and p.is_file() and sha256(p) == MODEL_SHA256]
+    if len(matching) != 1:
+        raise RuntimeError(f"Expected exactly one matching editorial_v3_candidate.pt; found {len(matching)}. Use --model if needed.")
+    return matching[0].resolve()
+
+
+def resize(bgr):
+    height, width = bgr.shape[:2]
+    scale = min(1.0, RULES["frame_max_side"] / max(height, width))
+    return cv2.resize(bgr, (round(width * scale), round(height * scale))) if scale < 1 else bgr
+
+
+def purple_proposals(pred, frame):
+    """Development heuristic: a localized purple anchor plus an uncovered cluster."""
+    height, width = frame.shape[:2]
+    mask = cv2.inRange(cv2.cvtColor(frame, cv2.COLOR_BGR2HSV), (115, 35, 20), (175, 255, 225))
+    anchor = None
+    anchor_score = None
+    for box, score in zip(pred["boxes"], pred["scores"]):
+        if float(score) < 0.05:
+            break
+        x1, y1, x2, y2 = (int(v) for v in box.tolist())
+        x1, y1, x2, y2 = max(0, x1), max(0, y1), min(width, x2), min(height, y2)
+        area = max(0, x2 - x1) * max(0, y2 - y1)
+        if not (0.02 <= area / (width * height) <= 0.22):
+            continue
+        if float((mask[y1:y2, x1:x2] > 0).mean()) >= 0.6:
+            anchor, anchor_score = (x1, y1, x2, y2), float(score)
+            break
+    if anchor is None:
+        return []
+    x1, y1, x2, y2 = anchor
+    mask[max(0, y1 - 5):min(height, y2 + 5), max(0, x1 - 5):min(width, x2 + 5)] = 0
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    _, _, stats, _ = cv2.connectedComponentsWithStats(mask)
+    result = [{"box": list(map(float, anchor)), "score": anchor_score, "source": "rescued_detector"}]
+    components = sorted((s for s in stats[1:] if s[4] >= 0.015 * width * height), key=lambda s: -s[4])
+    if components:
+        xx, yy, ww, hh, _ = components[0]
+        if ww >= 0.06 * width and hh >= 0.08 * height:
+            result.append({
+                "box": [float(max(0, xx - 5)), float(max(0, yy - round(0.055 * height))),
+                        float(min(width, xx + ww + 5)), float(min(height, yy + hh + 5))],
+                "score": 0.25, "source": "color_component",
+            })
+    return result
+
+
+def split_merged_candidate(pred, frame, detector, weights, parent):
+    """Retest two spatial parts when a high-confidence box contains another detection.
+
+    The detector's classification head sometimes merges touching subjects. The
+    internal lower-score box is only a trigger; both returned boxes are inferred
+    again from current-frame crops and remain auditable candidates.
+    """
+    box = parent["box"]
+    x1, y1, x2, y2 = box
+    bw, bh = x2 - x1, y2 - y1
+    if bw < 1.6 * bh or parent["score"] < 0.8:
+        return []
+    trigger = None
+    for other, score, label in zip(pred["boxes"][1:], pred["scores"][1:], pred["labels"][1:]):
+        s = float(score)
+        if s < 0.05:
+            break
+        ob = [float(v) for v in other.tolist()]
+        area_ratio = box_area(ob) / max(1.0, box_area(box))
+        cx = (ob[0] + ob[2]) / 2
+        if (int(label) == int(pred["labels"][0]) and 0.08 <= area_ratio <= 0.7
+                and x1 + 0.6 * bw <= cx <= x2 + 0.1 * bw
+                and overlap(ob, box) > 0.03):
+            trigger = ob
+            break
+    if trigger is None:
+        return []
+    height, width = frame.shape[:2]
+    mx = (x1 + x2) / 2
+    my = (y1 + y2) / 2
+    top = (trigger[1] + trigger[3]) / 2 <= my
+    windows = [
+        [x1 - .1*bw, y1 - .3*bh, mx + .15*bw, y2 + .3*bh],
+        [mx - .15*bw, y1 - .3*bh if top else my - .1*bh,
+         x2 + .1*bw, my + .1*bh if top else y2 + .3*bh],
+    ]
+    found = []
+    for coords in windows:
+        xx1, yy1, xx2, yy2 = [int(round(v)) for v in coords]
+        xx1, yy1, xx2, yy2 = max(0, xx1), max(0, yy1), min(width, xx2), min(height, yy2)
+        if xx2 <= xx1 or yy2 <= yy1:
+            return []
+        crop = Image.fromarray(cv2.cvtColor(frame[yy1:yy2, xx1:xx2], cv2.COLOR_BGR2RGB))
+        with torch.inference_mode():
+            result = detector([weights.transforms()(crop)])[0]
+        if not len(result["scores"]) or float(result["scores"][0]) < 0.5:
+            return []
+        rb = [float(v) for v in result["boxes"][0].tolist()]
+        found.append({"box": [rb[0]+xx1, rb[1]+yy1, rb[2]+xx1, rb[3]+yy1],
+                      "score": float(result["scores"][0]), "source": "tile_split_detector",
+                      "label": int(result["labels"][0])})
+    if overlap(found[0]["box"], found[1]["box"]) > 0.45:
+        return []
+    return found
+
+
+def extend_class_agnostic_region(frame, box):
+    """Follow a slender RPN region through the current frame with GrabCut.
+
+    This changes localization only. It uses no video identity, future frame,
+    reviewed box, detector class label, or fixed absolute subject area.
+    """
+    height, width = frame.shape[:2]
+    x1, y1, x2, y2 = box
+    bw, bh = x2 - x1, y2 - y1
+    if bh < 1.5 * bw or bh <= 0:
+        return box, "rpn_class_agnostic"
+    rx1 = max(0, int(x1 - .2 * bw))
+    rx2 = min(width, int(x2 + .35 * bw))
+    ry1 = max(0, int(y1 - .1 * bh))
+    ry2 = min(height, int(y2 + 1.2 * bh))
+    if rx2 - rx1 < 5 or ry2 - ry1 < 5:
+        return box, "rpn_class_agnostic"
+    mask = np.zeros((height, width), np.uint8)
+    mask[ry1:ry2, rx1:rx2] = cv2.GC_PR_FGD
+    fx1, fy1 = int(x1 + .05*bw), int(y1 + .02*bh)
+    fx2, fy2 = int(x2 - .05*bw), int(y2 - .02*bh)
+    if fx2 <= fx1 or fy2 <= fy1:
+        return box, "rpn_class_agnostic"
+    mask[fy1:fy2, fx1:fx2] = cv2.GC_FGD
+    background = np.zeros((1, 65), np.float64)
+    foreground = np.zeros((1, 65), np.float64)
+    try:
+        cv2.grabCut(frame, mask, None, background, foreground, 4, cv2.GC_INIT_WITH_MASK)
+    except cv2.error:
+        return box, "rpn_class_agnostic"
+    binary = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(binary)
+    if count <= 1:
+        return box, "rpn_class_agnostic"
+    cx, cy = int((x1+x2)/2), int((y1+y2)/2)
+    component = labels[min(height-1,cy), min(width-1,cx)]
+    if component == 0:
+        return box, "rpn_class_agnostic"
+    xx, yy, ww, hh, _ = stats[component]
+    if hh < bh or ww > 2.5*bw or yy > y1 + .1*bh:
+        return box, "rpn_class_agnostic"
+    return [float(xx), float(yy), float(xx+ww), float(yy+hh)], "rpn_grabcut_extended"
+
+
+def whole_from_neighboring_parts(frame, items):
+    """Recover one tall connected object around two adjacent detected parts.
+
+    The detector label only establishes that the two seeds have the same type;
+    no category is required for editorial recommendation. GrabCut and geometry
+    decide whether the current frame contains a larger connected structure.
+    """
+    height, width = frame.shape[:2]
+    for i, a in enumerate(items[:4]):
+        if a.get("label") is None or a["score"] < 0.7:
+            continue
+        ax1, ay1, ax2, ay2 = a["box"]
+        for b in items[i+1:4]:
+            if b.get("label") != a["label"] or b["score"] < 0.7:
+                continue
+            bx1, by1, bx2, by2 = b["box"]
+            vertical_overlap = max(0.0, min(ay2, by2) - max(ay1, by1))
+            if vertical_overlap < 0.6 * min(ay2-ay1, by2-by1):
+                continue
+            gap = max(0.0, max(ax1, bx1) - min(ax2, bx2))
+            if gap > 1.5 * max(ax2-ax1, bx2-bx1):
+                continue
+            x1, y1 = min(ax1,bx1), min(ay1,by1)
+            x2, y2 = max(ax2,bx2), max(ay2,by2)
+            span = x2-x1
+            if (span <= 0 or span < 1.2 * max(ax2-ax1,bx2-bx1)
+                    or span < 1.4 * (y2-y1)):
+                continue
+            cx, cy = (x1+x2)/2, (y1+y2)/2
+            rx1, rx2 = max(0,int(x1-.75*span)), min(width,int(x2+.75*span))
+            ry1, ry2 = max(0,int(cy-4.5*span)), min(height,int(cy+5.8*span))
+            fx1, fx2 = max(rx1,int(x1-.05*span)), min(rx2,int(x2+.05*span))
+            fy1, fy2 = max(ry1,int(cy-1.3*span)), min(ry2,int(cy+2.5*span))
+            if rx2-rx1<5 or ry2-ry1<5 or fx2<=fx1 or fy2<=fy1:
+                continue
+            mask = np.zeros((height,width),np.uint8)
+            mask[ry1:ry2,rx1:rx2] = cv2.GC_PR_FGD
+            mask[fy1:fy2,fx1:fx2] = cv2.GC_FGD
+            bg=np.zeros((1,65),np.float64);fg=np.zeros((1,65),np.float64)
+            try:
+                cv2.setRNGSeed(RULES["opencv_rng_seed"])
+                cv2.grabCut(frame,mask,None,bg,fg,4,cv2.GC_INIT_WITH_MASK)
+            except cv2.error:
+                continue
+            binary=np.where((mask==cv2.GC_FGD)|(mask==cv2.GC_PR_FGD),255,0).astype(np.uint8)
+            count,labels,stats,_=cv2.connectedComponentsWithStats(binary)
+            if count <= 1:
+                continue
+            component=int(labels[min(height-1,int(cy)),min(width-1,int(cx))])
+            if component==0:
+                continue
+            xx,yy,ww,hh,_=stats[component]
+            if hh < 3*span or ww > 2.5*span or hh < 2*ww:
+                continue
+            top=max(0,yy-.12*hh)
+            box=[float(xx),float(top),float(xx+ww),float(yy+hh)]
+            if box_area(box) > RULES["frame_area_max"]*width*height:
+                continue
+            if (box[0] <= .01*width or box[1] <= .01*height
+                    or box[2] >= .99*width or box[3] >= .99*height):
+                continue
+            return {"box":box,"score":0.25,"source":"paired_part_grabcut","label":None}
+    return None
+
+
+def tracked_whole_from_current_frame(frame, track, items):
+    """Re-segment a previously chosen connected whole when only a part is detected."""
+    if not track["alive"] or track.get("origin_source") != "paired_part_grabcut":
+        return None
+    height,width=frame.shape[:2]
+    x1,y1,x2,y2=track["last_verified_box"]
+    bw,bh=x2-x1,y2-y1
+    if bw<=0 or bh<2*bw:
+        return None
+    corroborated=any(
+        item.get("label") is not None
+        and box_area(item["box"]) < .25*box_area(track["last_verified_box"])
+        and overlap(item["box"],track["last_verified_box"]) > 0
+        and min(item["box"][2],x2)-max(item["box"][0],x1) > 0
+        and min(item["box"][3],y2)-max(item["box"][1],y1) > 0
+        for item in items)
+    if not corroborated:
+        return None
+    if any(item["source"]=="paired_part_grabcut"
+           and overlap(item["box"],track["last_verified_box"])>.5 for item in items):
+        return None
+    rx1,rx2=max(0,int(x1-.2*bw)),min(width,int(x2+.2*bw))
+    ry1,ry2=max(0,int(y1-.05*bh)),min(height,int(y2+.05*bh))
+    fx1,fx2=int(x1+.2*bw),int(x2-.2*bw)
+    fy1,fy2=int(y1+.15*bh),int(y2-.15*bh)
+    if rx2-rx1<5 or ry2-ry1<5 or fx2<=fx1 or fy2<=fy1:
+        return None
+    mask=np.zeros((height,width),np.uint8)
+    mask[ry1:ry2,rx1:rx2]=cv2.GC_PR_FGD
+    mask[fy1:fy2,fx1:fx2]=cv2.GC_FGD
+    bg=np.zeros((1,65),np.float64);fg=np.zeros((1,65),np.float64)
+    try:
+        cv2.setRNGSeed(RULES["opencv_rng_seed"])
+        cv2.grabCut(frame,mask,None,bg,fg,4,cv2.GC_INIT_WITH_MASK)
+    except cv2.error:
+        return None
+    binary=np.where((mask==cv2.GC_FGD)|(mask==cv2.GC_PR_FGD),255,0).astype(np.uint8)
+    count,labels,stats,_=cv2.connectedComponentsWithStats(binary)
+    if count<=1:
+        return None
+    cx,cy=int((x1+x2)/2),int((y1+y2)/2)
+    component=int(labels[min(height-1,cy),min(width-1,cx)])
+    if component==0:
+        return None
+    xx,yy,ww,hh,_=stats[component]
+    if hh<.7*bh or ww>2*bw:
+        return None
+    anchor=track.get("anchor_box",track["last_verified_box"])
+    anchor_w,anchor_h=anchor[2]-anchor[0],anchor[3]-anchor[1]
+    reference=track["box"]
+    ref_cx=(reference[0]+reference[2])/2
+    component_cx=xx+ww/2
+    center_x=max(ref_cx-.1*anchor_w,min(component_cx,ref_cx+.1*anchor_w))
+    final_width=min(max(float(ww),.9*anchor_w),1.25*anchor_w)
+    top=max(0,yy-.12*hh)
+    top=max(reference[1]-.05*anchor_h,min(top,reference[1]+.05*anchor_h))
+    top=max(top,anchor[1]-.05*anchor_h)
+    bottom=max(reference[3]-.05*anchor_h,min(yy+hh,reference[3]+.05*anchor_h))
+    bottom=min(bottom,anchor[3]+.03*anchor_h)
+    box=[float(center_x-final_width/2),float(top),
+         float(center_x+final_width/2),float(bottom)]
+    if (box[0]<=.01*width or box[1]<=.01*height
+            or box[2]>=.99*width or box[3]>=.99*height):
+        return None
+    return {"box":box,"score":0.25,"source":"tracked_whole_grabcut","label":None}
+
+
+def proposals(pred, frame, detector=None, tensor=None, weights=None, tracks=None):
+    height, width = frame.shape[:2]
+    items = []
+    for box, score, label in zip(pred["boxes"], pred["scores"], pred["labels"]):
+        if float(score) < RULES["detector_score_min"] or len(items) >= RULES["candidate_cap"]:
+            break
+        bounds = [float(v) for v in box.tolist()]
+        area = max(0, bounds[2] - bounds[0]) * max(0, bounds[3] - bounds[1])
+        if area / (width * height) > RULES["frame_area_max"]:
+            continue
+        if any(overlap(bounds, other["box"]) >= RULES["duplicate_iou"] for other in items):
+            continue
+        items.append({"box": bounds, "score": float(score), "source": "fasterrcnn",
+                      "label": int(label)})
+    for extra in purple_proposals(pred, frame):
+        if len(items) >= RULES["candidate_cap"]:
+            break
+        if any(overlap(extra["box"], item["box"]) > 0.5 for item in items):
+            continue
+        items.append(extra)
+    if items and detector is not None and weights is not None and len(items) <= RULES["candidate_cap"] - 2:
+        split = split_merged_candidate(pred, frame, detector, weights, items[0])
+        if split:
+            # Remove the merged parent so it cannot consume a third track slot.
+            items = split + items[1:]
+    if RULES["paired_part_whole_proposal"]:
+        whole=whole_from_neighboring_parts(frame,items)
+        if whole is not None:
+            items=[whole]+items[:RULES["candidate_cap"]-1]
+    detector_matches_track = any(
+        track["alive"] and any(
+            overlap(previous, item["box"]) >= RULES["online_match_iou_min"] or
+            math.hypot(
+                (previous[0] + previous[2] - item["box"][0] - item["box"][2]) / 2,
+                (previous[1] + previous[3] - item["box"][1] - item["box"][3]) / 2,
+            ) <= RULES["carry_max_center_shift_fraction"] * math.hypot(width, height)
+            for previous in (track["box"], track["last_verified_box"])
+            for item in items)
+        for track in (tracks or []))
+    if (RULES["rpn_sparse_rescue"] and detector is not None and tensor is not None
+            and len(items) <= 2 and not detector_matches_track):
+        # Class agnostic detector proposals can retain static subjects that the
+        # COCO classification head rejects. Add at most one distinct region.
+        with torch.inference_mode():
+            transformed, _ = detector.transform([tensor], None)
+            maps = detector.backbone(transformed.tensors)
+            regions, _ = detector.rpn(transformed, maps, None)
+            recovered = detector.transform.postprocess(
+                [{"boxes": regions[0]}], transformed.image_sizes, [(height, width)])[0]["boxes"]
+        prior_largest = max((box_area(item["box"]) for item in items), default=0.0)
+        for region in recovered[:40]:
+            box = [float(v) for v in region.tolist()]
+            area = box_area(box)
+            if area > RULES["frame_area_max"] * width * height or area < 2.5 * max(prior_largest, 1.0):
+                continue
+            if any(overlap(box, item["box"]) >= 0.35 for item in items):
+                continue
+            box, source = extend_class_agnostic_region(frame, box)
+            items.append({"box": box, "score": 0.25, "source": source, "label": None})
+            break
+    for track in (tracks or []):
+        guided=tracked_whole_from_current_frame(frame,track,items)
+        if guided is not None and not any(overlap(guided["box"],item["box"])>.55 for item in items):
+            items=[guided]+items[:RULES["candidate_cap"]-1]
+            break
+    for index, item in enumerate(items, 1):
+        item["id"] = str(index)
+    return items
+
+
+def causal_history(box, area, width, height, time_s, past):
+    cx, cy = (box[0] + box[2]) / (2 * width), (box[1] + box[3]) / (2 * height)
+    seen = []
+    for old_time, old_box in past:
+        ox, oy = (old_box[0] + old_box[2]) / (2 * width), (old_box[1] + old_box[3]) / (2 * height)
+        if math.hypot(cx - ox, cy - oy) < 0.12:
+            old_area = max(0, old_box[2] - old_box[0]) * max(0, old_box[3] - old_box[1]) / (width * height)
+            seen.append((old_time, old_area))
+    if not seen:
+        return [0.0, 0.0, area, 0.0]
+    return [min(1, (time_s - min(x[0] for x in seen)) / 20),
+            min(1, len(set(x[0] for x in seen)) / 5),
+            max([area] + [x[1] for x in seen]), 1.0]
+
+
+def feature_data(detector, weights, frame, items, time_s, past):
+    image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    width, height = image.size
+    boxes = [item["box"] for item in items]
+    box_rows = [dict(zip(("x1", "y1", "x2", "y2"), box)) for box in boxes]
+    with torch.inference_mode():
+        vectors = encode_frame(detector, weights, image, box_rows)
+    scene = vectors[-1]
+    features = []
+    for j, item in enumerate(items):
+        geom = candidate_geometry(item["box"], boxes, item["score"], width, height)
+        history = causal_history(item["box"], geom[0], width, height, time_s, past)
+        features.append((vectors[2 * j], vectors[2 * j + 1], scene,
+                         torch.tensor(geom + history, dtype=torch.float32)))
+    return {"items": items, "features": features, "scene": scene}
+
+
+def model_scores(net, data):
+    features = data["features"]
+    if features:
+        a, b, c, g = (torch.stack([x[i] for x in features]) for i in range(4))
+    else:
+        a, b, c, g = torch.zeros(1, 1024), torch.zeros(1, 1024), data["scene"][None], torch.zeros(1, 10)
+    with torch.inference_mode():
+        logits, branch = net(a, b, c, g, has_candidates=bool(features))
+    return logits.sigmoid().tolist()[:len(features)], branch.softmax(0).tolist()
+
+
+def associate(tracks, items, frame, data):
+    height, width = frame.shape[:2]
+    pairs = []
+    for track in tracks:
+        if not track["alive"]:
+            continue
+        old = track["last_verified_box"]
+        for item in items:
+            box = item["box"]
+            if RULES["track_identity_appearance_guard"] and identity_conflict(track, item, data):
+                continue
+            shift = math.hypot((box[0] + box[2] - old[0] - old[2]) / 2,
+                               (box[1] + box[3] - old[1] - old[3]) / 2)
+            if shift > RULES["tracker_max_center_shift_fraction"] * math.hypot(width, height):
+                continue
+            iou = max(overlap(track["box"], box), overlap(old, box)) if track["miss_streak"] <= 1 else overlap(old, box)
+            if iou < RULES["online_match_iou_min"] and track["miss_streak"] <= 1:
+                previous_area = box_area(old)
+                size_ratio = box_area(box) / max(previous_area, 1.0)
+                signature = patch_signature(frame, box)
+                similarity = (float(np.dot(signature, track["signature"]))
+                              if signature is not None and track.get("signature") is not None else 0.0)
+                close_match = (shift <= RULES["carry_max_center_shift_fraction"] * math.hypot(width, height)
+                               and similarity >= 0.65)
+                fast_match = (item["source"] == "fasterrcnn"
+                              and shift <= 0.12 * math.hypot(width, height)
+                              and similarity >= 0.90)
+                roi_similarity=float(torch.dot(track["visual_signature"],
+                                               data["features"][int(item["id"])-1][0]))
+                visual_fast=(item["source"]=="fasterrcnn"
+                             and shift<=.12*math.hypot(width,height)
+                             and roi_similarity>=.75)
+                if 0.4 <= size_ratio <= 2.5 and (close_match or fast_match or visual_fast):
+                    iou = RULES["online_match_iou_min"] + 0.01 * similarity
+            pairs.append((iou, track["id"], item["id"]))
+    pairs.sort(reverse=True)
+    mapping, used = {}, set()
+    for iou, track_id, candidate_id in pairs:
+        if iou < RULES["online_match_iou_min"]:
+            break
+        if track_id not in mapping and candidate_id not in used:
+            mapping[track_id] = (candidate_id, iou)
+            used.add(candidate_id)
+    # A nearby partial box can overlap the previous checkpoint more than the
+    # complete subject after a camera turn. Before transferring the identity
+    # to that small box, compare full-sized candidates of the same class with
+    # the subject's last verified appearance. Leave the track hidden if neither
+    # candidate is convincing; do not start a new identity from this rule.
+    if RULES["mature_track_size_collapse_guard"]:
+        for track in tracks:
+            if not track["alive"] or track["id"] not in mapping:
+                continue
+            cid, _ = mapping[track["id"]]
+            chosen = next(item for item in items if item["id"] == cid)
+            old = track["last_verified_box"]
+            old_area = box_area(old)
+            if not old_area or box_area(chosen["box"]) >= .45 * old_area:
+                continue
+            old_sig = track.get("signature")
+            if old_sig is None or track.get("label") is None:
+                continue
+            chosen_sig = patch_signature(frame, chosen["box"])
+            chosen_similarity = float(np.dot(old_sig, chosen_sig)) if chosen_sig is not None else 0.0
+            alternatives = []
+            for item in items:
+                if item["id"] in used or item["label"] != track["label"] or item["score"] < .8:
+                    continue
+                box = item["box"]
+                ratio = box_area(box) / old_area
+                if not .55 <= ratio <= 1.8:
+                    continue
+                shift = math.hypot((box[0] + box[2] - old[0] - old[2]) / 2,
+                                   (box[1] + box[3] - old[1] - old[3]) / 2)
+                if shift > .12 * math.hypot(width, height):
+                    continue
+                sig = patch_signature(frame, box)
+                similarity = float(np.dot(old_sig, sig)) if sig is not None else 0.0
+                if similarity >= .82 and similarity >= chosen_similarity + .12:
+                    alternatives.append((similarity, item["score"], item))
+            if alternatives:
+                _, _, best = max(alternatives, key=lambda row: (row[0], row[1]))
+                used.remove(cid)
+                used.add(best["id"])
+                mapping[track["id"]] = (best["id"], max(overlap(track["box"], best["box"]), overlap(old, best["box"])))
+    return mapping, used
+
+
+def patch_signature(frame, box):
+    height, width = frame.shape[:2]
+    x1, y1, x2, y2 = map(int, box)
+    x1, y1, x2, y2 = max(0, x1), max(0, y1), min(width, x2), min(height, y2)
+    if x2 - x1 < 3 or y2 - y1 < 3:
+        return None
+    patch = cv2.resize(frame[y1:y2, x1:x2], (32, 32), interpolation=cv2.INTER_AREA)
+    hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
+    hist = cv2.calcHist([hsv], [0, 1], None, [12, 8], [0, 180, 0, 256])
+    return cv2.normalize(hist, hist).flatten()
+
+
+def identity_conflict(track, item, data):
+    """Reject a proposed identity transfer when frozen ROI features disagree."""
+    previous=track.get("visual_signature")
+    if previous is None:
+        return False
+    current=data["features"][int(item["id"])-1][0]
+    similarity=float(torch.dot(previous,current))
+    return similarity < .50 and item.get("editorial_score",0.0) < .50
+
+
+def appearance(track, frame):
+    current = patch_signature(frame, track["box"])
+    if current is None or track.get("signature") is None:
+        return 0.0
+    return float(np.dot(current, track["signature"]))
+
+
+def visual_carry_similarity(detector, weights, frame, track):
+    box = track["box"]
+    row = dict(zip(("x1", "y1", "x2", "y2"), box))
+    image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    with torch.inference_mode():
+        vector = encode_frame(detector, weights, image, [row])[0]
+    return float(torch.dot(vector, track["visual_signature"]))
+
+
+def reliable_box(track, frame):
+    height, width = frame.shape[:2]
+    x1, y1, x2, y2 = track["box"]
+    previous = track["last_verified_box"]
+    area = max(0, x2 - x1) * max(0, y2 - y1)
+    old_area = max(0, previous[2] - previous[0]) * max(0, previous[3] - previous[1])
+    shift = math.hypot((x1 + x2 - previous[0] - previous[2]) / 2,
+                       (y1 + y2 - previous[1] - previous[3]) / 2)
+    return (x1 >= 0 and y1 >= 0 and x2 <= width and y2 <= height
+            and old_area > 0 and 0.45 <= area / old_area <= 2.2
+            and shift <= RULES["carry_max_center_shift_fraction"] * math.hypot(width, height)
+            and appearance(track, frame) >= RULES["tracker_appearance_min"])
+
+
+def duplicate_subject(a, b):
+    if overlap(a, b) >= RULES["online_duplicate_iou"]:
+        return True
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
+    intersection = max(0, x2-x1) * max(0, y2-y1)
+    smaller = min(max(0, a[2]-a[0])*max(0, a[3]-a[1]),
+                  max(0, b[2]-b[0])*max(0, b[3]-b[1]))
+    if smaller > 0 and intersection / smaller >= 0.9:
+        return True
+    area_a = max(0, a[2]-a[0]) * max(0, a[3]-a[1])
+    area_b = max(0, b[2]-b[0]) * max(0, b[3]-b[1])
+    large, small = (a, b) if area_a >= area_b else (b, a)
+    center = ((small[0]+small[2])/2, (small[1]+small[3])/2)
+    return (smaller > 0 and max(area_a, area_b) / smaller >= 1.5
+            and intersection / smaller >= 0.3
+            and large[0] <= center[0] <= large[2]
+            and large[1] <= center[1] <= large[3])
+
+
+def distinct_visible_people(item, other, data):
+    """Keep visibly different people separate even when one box nests in another."""
+    if (item.get("label") != 1 or other.get("label") != 1
+            or min(item["editorial_score"], other["editorial_score"]) < .8
+            or overlap(item["box"], other["box"]) >= .55):
+        return False
+    first = data["features"][int(item["id"])-1][0]
+    second = data["features"][int(other["id"])-1][0]
+    return float(torch.dot(first, second)) < .55
+
+
+def online_duplicate(item, other, data):
+    same_class_overlap = (item.get("label") is not None
+                          and item.get("label") == other.get("label")
+                          and overlap(item["box"], other["box"]) >= .45)
+    return ((duplicate_subject(item["box"], other["box"]) or same_class_overlap)
+            and not distinct_visible_people(item, other, data))
+
+
+def box_area(box):
+    return max(0.0, box[2] - box[0]) * max(0.0, box[3] - box[1])
+
+
+def intersection_fraction_of_smaller(a, b):
+    x1, y1 = max(a[0], b[0]), max(a[1], b[1])
+    x2, y2 = min(a[2], b[2]), min(a[3], b[3])
+    return max(0.0, x2-x1) * max(0.0, y2-y1) / max(1.0, min(box_area(a), box_area(b)))
+
+
+def add_secondary_candidates(items, frame, detector, weights):
+    """Offer a tight independent SSD proposal when first-pass boxes collide.
+
+    Neither detector's class name is considered a ground-truth identity. The
+    second pass is limited to overlapping primary proposals to keep the extra
+    CPU work bounded, and its output remains auditable in candidates.csv.
+    """
+    if not RULES["ssd_crowded_rescue"] or len(items) < 2 or len(items) > 5:
+        return items
+    primary = [item for item in items if item["source"] == "fasterrcnn"]
+    if not any(overlap(a["box"], b["box"]) >= .10
+               for i, a in enumerate(primary) for b in primary[i+1:]):
+        return items
+    image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    with torch.inference_mode():
+        prediction = detector([weights.transforms()(image)])[0]
+    proposals = []
+    for box, score, label in zip(prediction["boxes"], prediction["scores"], prediction["labels"]):
+        if float(score) < .70 or len(proposals) >= 8:
+            break
+        proposals.append({"box": [float(v) for v in box.tolist()], "score": float(score),
+                          "source": "ssdlite", "label": int(label)})
+    # When SSD itself returns a large and a tight same-class box for the same
+    # region, keep the tight one if its confidence is comparable.
+    tight = []
+    for candidate in proposals:
+        if any(other is not candidate and other["label"] == candidate["label"]
+               and box_area(candidate["box"]) >= 1.4 * box_area(other["box"])
+               and other["score"] >= candidate["score"] - .10
+               and intersection_fraction_of_smaller(candidate["box"], other["box"]) >= .55
+               for other in proposals):
+            continue
+        tight.append(candidate)
+    for candidate in sorted(tight, key=lambda item: -item["score"]):
+        if len(items) >= RULES["candidate_cap"]:
+            break
+        if any(overlap(candidate["box"], existing["box"]) >= .65 for existing in items):
+            continue
+        # This ensemble pass only adds a potential smaller individual, rather
+        # than another large scene- or group-level proposal.
+        if not any(box_area(existing["box"]) >= 1.5 * box_area(candidate["box"])
+                   and intersection_fraction_of_smaller(existing["box"], candidate["box"]) >= .5
+                   for existing in primary):
+            continue
+        items.append(candidate)
+    for index, item in enumerate(items, 1):
+        item["id"] = str(index)
+    return items
+
+
+def merged_candidate_ids(items):
+    """Hide a broad non-person box when an independent detector found a tight part.
+
+    This is only a conflict guard; it does not fabricate a missing individual
+    and it intentionally leaves the previous track dormant instead of merging
+    its identity into a newly detected group.
+    """
+    rejected = set()
+    primary = [item for item in items if item["source"] == "fasterrcnn"]
+    secondary = [item for item in items if item["source"] == "ssdlite" and item["score"] >= .72]
+    for broad in primary:
+        if broad["label"] == 1:
+            continue  # A person holding another person is still a valid person.
+        # A weak broad detection whose interior contains the centres of two
+        # stronger detections is more plausibly a cluster than one individual.
+        if broad["score"] < .5:
+            enclosed = [other for other in primary if other is not broad
+                        and other["score"] >= .7
+                        and broad["box"][0] <= (other["box"][0] + other["box"][2]) / 2 <= broad["box"][2]
+                        and broad["box"][1] <= (other["box"][1] + other["box"][3]) / 2 <= broad["box"][3]]
+            if len(enclosed) >= 2:
+                rejected.add(broad["id"])
+                continue
+        if not any(other is not broad and overlap(other["box"], broad["box"]) >= .10
+                   for other in primary):
+            continue
+        if any(box_area(broad["box"]) >= 1.8 * box_area(small["box"])
+               and intersection_fraction_of_smaller(broad["box"], small["box"]) >= .70
+               for small in secondary):
+            rejected.add(broad["id"])
+    return rejected
+
+
+def interface_candidate_ids(items, frame):
+    """Conservative layout guard for portrait screen recordings.
+
+    A thin top navigation strip or a row of repeated thumbnail tiles is not a
+    physical subject. This only rejects layout-like geometry; it does not
+    decide whether the remaining content contains followable subjects.
+    """
+    height, width = frame.shape[:2]
+    if not RULES["portrait_interface_guard"] or height < 1.5 * width:
+        return set()
+    thumbnail_row = []
+    for item in items:
+        x1, y1, x2, y2 = item["box"]
+        bw, bh = x2 - x1, y2 - y1
+        if (y1 >= .75 * height and y2 <= .91 * height
+                and bh <= .11 * height and bw <= .20 * width):
+            thumbnail_row.append(item)
+    rejected = set()
+    for item in items:
+        x1, y1, x2, y2 = item["box"]
+        bw, bh = x2 - x1, y2 - y1
+        top_navigation = (y1 <= .035 * height and y2 <= .085 * height
+                          and bw >= .30 * width and bw >= 3.0 * bh)
+        peers = [other for other in thumbnail_row if
+                 abs((other["box"][1] + other["box"][3] - y1 - y2) / 2) <= .035 * height]
+        repeated_thumbnail = item in thumbnail_row and len(peers) >= 3
+        if top_navigation or repeated_thumbnail:
+            rejected.add(item["id"])
+    return rejected
+
+
+def canonical_candidate(box, items):
+    strong = [item for item in items if duplicate_subject(box, item["box"])]
+    if len(strong) > 1:
+        largest = max(strong, key=lambda item: (box_area(item["box"]), item["score"]))
+        best = max(strong, key=lambda item: (item["editorial_score"], item["score"]))
+        # A larger overlapping box can be a low-confidence duplicate that adds
+        # surrounding ground or props. Keep the well-supported tighter box;
+        # otherwise retain the existing preference for the complete subject.
+        if (best is not largest and best["score"] >= .8
+                and best["editorial_score"] >= .5
+                and largest["score"] < .5 * best["score"]
+                and largest["editorial_score"] + .15 < best["editorial_score"]):
+            return best
+        return largest
+    current = strong[0]
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    diagonal = math.hypot(box[2] - box[0], box[3] - box[1])
+    nearby = []
+    for item in items:
+        other = item["box"]
+        ox, oy = (other[0] + other[2]) / 2, (other[1] + other[3]) / 2
+        other_diagonal = math.hypot(other[2] - other[0], other[3] - other[1])
+        aspect = (box[2] - box[0]) / max(1e-6, box[3] - box[1])
+        other_aspect = (other[2] - other[0]) / max(1e-6, other[3] - other[1])
+        aspect_factor = max(aspect / other_aspect, other_aspect / aspect)
+        if (overlap(box, other) >= RULES["local_alternative_iou_min"] and
+                math.hypot(cx - ox, cy - oy) <= 0.5 * max(diagonal, other_diagonal) and
+                aspect_factor >= RULES["local_alternative_aspect_ratio_factor_min"] and
+                not (current["score"] >= .8 and item["score"] < .5
+                     and box_area(other) < box_area(current["box"])) and
+                item["editorial_score"] >= current["editorial_score"] + RULES["local_alternative_score_gain_min"]):
+            nearby.append(item)
+    return max(nearby, key=lambda item: item["editorial_score"]) if nearby else current
+
+
+def prior_start_probe(item, probes, width, height):
+    box = item["box"]
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    matches = []
+    for probe in probes:
+        old = probe["box"]
+        ox, oy = (old[0] + old[2]) / 2, (old[1] + old[3]) / 2
+        distance = math.hypot(cx - ox, cy - oy)
+        iou = overlap(box, old)
+        if (iou >= RULES["late_start_probe_match_iou"] or
+                distance <= RULES["late_start_probe_center_shift_fraction"] * math.hypot(width, height)):
+            matches.append((iou, -distance, probe))
+    return max(matches, key=lambda x: (x[0], x[1]))[2] if matches else None
+
+
+def draw_preview(frame, items, tracks, online_ids, visible_track_ids, time_s, decision, path):
+    canvas = frame.copy()
+    for item in items:
+        x1, y1, x2, y2 = map(round, item["box"])
+        color = (0, 220, 0) if item["id"] in online_ids else (0, 155, 255)
+        cv2.rectangle(canvas, (x1, y1), (x2, y2), color, 2)
+        cv2.putText(canvas, f"#{item['id']}", (max(0, x1), max(18, y1 - 5)),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, color, 2)
+    for track in tracks:
+        if track["alive"] and track["id"] in visible_track_ids:
+            x1, y1, x2, y2 = map(round, track["box"])
+            cv2.rectangle(canvas, (x1, y1), (x2, y2), (255, 110, 50), 2)
+            cv2.putText(canvas, track["id"], (max(0, x1), min(canvas.shape[0] - 5, y2 + 18)),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 110, 50), 2)
+    cv2.rectangle(canvas, (0, 0), (canvas.shape[1], 44), (0, 0, 0), -1)
+    cv2.putText(canvas, f"{time_s:.2f}s {decision} green=online blue=track", (8, 29),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1)
+    return cv2.imwrite(str(path), canvas)
+
+
+def checkpoints(fps, frame_count, interval_s, last_index):
+    indices = {0, last_index}
+    n = 0
+    while True:
+        index = round(n * interval_s * fps)
+        if index > last_index:
+            break
+        indices.add(index)
+        n += 1
+    return indices
+
+
+def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None, explicit_model: Path | None):
+    if not video.is_file():
+        raise FileNotFoundError(video)
+    if interval_s <= 0:
+        raise ValueError("--interval must be positive")
+    if until_s is not None and until_s < 0:
+        raise ValueError("--until must be nonnegative")
+    if output_dir.exists() and any(output_dir.iterdir()):
+        raise FileExistsError(f"Output directory is not empty: {output_dir}")
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "previews").mkdir(exist_ok=True)
+    source_hash = sha256(video)
+    weights_path = model_path(explicit_model)
+    cap = cv2.VideoCapture(str(video))
+    if not cap.isOpened():
+        raise RuntimeError(f"Cannot open video: {video}")
+    fps, frame_count = cap.get(cv2.CAP_PROP_FPS), int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    if not fps or frame_count < 1:
+        cap.release()
+        raise RuntimeError(f"Invalid video metadata: fps={fps}, frames={frame_count}")
+    reported_frame_count = frame_count
+    # Some screen recorders declare one or more trailing frames that cannot
+    # actually be decoded. Probe the tail before scheduling a final checkpoint.
+    for index in range(frame_count - 1, max(-1, frame_count - 9), -1):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, index)
+        if cap.read()[0]:
+            frame_count = index + 1
+            break
+    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+    final_index = frame_count - 1 if until_s is None else min(frame_count - 1, int(math.floor(until_s * fps + 1e-8)))
+    schedule = checkpoints(fps, frame_count, interval_s, final_index)
+    torch.set_num_threads(4)
+    cv2.setRNGSeed(RULES["opencv_rng_seed"])
+    checkpoint = torch.load(weights_path, map_location="cpu", weights_only=False)
+    net = EditorialNet().eval()
+    net.load_state_dict(checkpoint["state_dict"])
+    weights = FasterRCNN_MobileNet_V3_Large_FPN_Weights.DEFAULT
+    detector = fasterrcnn_mobilenet_v3_large_fpn(weights=weights).eval().cpu()
+    detector.requires_grad_(False)
+    secondary_weights = SSDLite320_MobileNet_V3_Large_Weights.DEFAULT
+    secondary_detector = ssdlite320_mobilenet_v3_large(weights=secondary_weights).eval().cpu()
+    secondary_detector.requires_grad_(False)
+    version = {
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source_video": str(video), "source_sha256": source_hash,
+        "source_fps": fps, "source_frame_count": frame_count,
+        "reported_source_frame_count": reported_frame_count,
+        "processed_through_frame": final_index, "processed_through_s": final_index / fps,
+        "interval_s": interval_s, "model_path": str(weights_path),
+        "editorial_model_sha256": MODEL_SHA256,
+        "entry_script_sha256": sha256(Path(__file__)),
+        "rules": RULES, "torch": torch.__version__, "opencv": cv2.__version__,
+        "score_note": "All detector, proposal, branch and editorial scores are uncalibrated; color_component proposal_score=0.25 is a feature placeholder.",
+        "known_limits": [
+            "Purple color-component proposals are experimental and designed on reviewed development videos.",
+            "The current editorial model does not select the separate grape proposals in the reviewed purple-cabbage video.",
+            "Hidden tracks do not occupy visible recommendation slots and can remain dormant for five checkpoints.",
+            "One-checkpoint visible carry requires geometry, color and frozen ROI feature checks.",
+            "After repeated abstention on a populated scene, new starts require temporal growth relative to prior selected proposals and previously admitted subjects; this can miss valid late entrants.",
+            "Cautious startup mode currently persists until video end; scene cuts in one file may need explicit reset logic.",
+            "Current-frame branch decisions can differ from online continuity decisions.",
+            "No v2 training or weight update occurs in this entry point.",
+            "SSDLite rescue only runs on overlapping primary detections and may still return a group box.",
+        ],
+    }
+    (output_dir / "version_config.json").write_text(json.dumps(version, ensure_ascii=False, indent=2), encoding="utf-8")
+    log_path = output_dir / "run.log"
+
+    def log(message):
+        with log_path.open("a", encoding="utf-8") as stream:
+            stream.write(datetime.now(timezone.utc).isoformat() + " " + message + "\n")
+        print(message, flush=True)
+
+    timeline_path = output_dir / "timeline.csv"
+    candidate_path = output_dir / "candidates.csv"
+    tracks, next_id, past, lost_since_checkpoint = [], 1, [], []
+    abstain_checkpoints, cautious_startup, foreground_started = 0, False, False
+    prior_start_probes, peak_admitted_area = [], 0.0
+    log(f"START video={video} sha256={source_hash} fps={fps} frames={frame_count} "
+        f"reported_frames={reported_frame_count} through={final_index} checkpoints={len(schedule)}")
+    try:
+        with timeline_path.open("x", newline="", encoding="utf-8") as timeline_stream, \
+                candidate_path.open("x", newline="", encoding="utf-8") as candidate_stream:
+            timeline_writer = csv.DictWriter(timeline_stream, fieldnames=TIMELINE_FIELDS)
+            candidate_writer = csv.DictWriter(candidate_stream, fieldnames=CANDIDATE_FIELDS)
+            timeline_writer.writeheader()
+            candidate_writer.writeheader()
+            for frame_index in range(final_index + 1):
+                ok, original = cap.read()
+                if not ok:
+                    log(f"READ_FAILURE frame={frame_index}")
+                    for pending in sorted(i for i in schedule if i >= frame_index):
+                        row = dict.fromkeys(TIMELINE_FIELDS, "")
+                        row.update(time_s=f"{pending / fps:.3f}", frame_index=pending, read_status="failed",
+                                   decision="uncertain", model_decision="uncertain",
+                                   error=f"frame {frame_index} unreadable", is_video_end=pending == frame_count - 1)
+                        timeline_writer.writerow(row)
+                    break
+                frame = resize(original)
+                near_black = float((frame.max(axis=2) < 8).mean()) > RULES["near_black_fraction_min"]
+                if near_black:
+                    for track in tracks:
+                        if track["alive"]:
+                            track["alive"] = False
+                            lost_since_checkpoint.append(track["id"] + ":black_frame")
+                if frame_index:
+                    for track in tracks:
+                        if track["alive"]:
+                            if not track.get("tracker_ok", True):
+                                continue
+                            try:
+                                good, box = track["tracker"].update(frame)
+                            except Exception as exc:
+                                good, box = False, None
+                                log(f"TRACK_UPDATE_ERROR frame={frame_index} track={track['id']} {type(exc).__name__}: {exc}")
+                            track["tracker_ok"] = bool(good)
+                            if good:
+                                track["box"] = (box[0], box[1], box[0] + box[2], box[1] + box[3])
+                            else:
+                                lost_since_checkpoint.append(track["id"] + ":tracker_lost")
+                if frame_index not in schedule:
+                    continue
+                time_s = frame_index / fps
+                error = ""
+                init_errors = []
+                raw_model_selected_ids = []
+                allow_initial_group = False
+                ui_rejected = set()
+                merged_rejected = set()
+                eligible_items = []
+                try:
+                    if near_black:
+                        items, branch_scores, model_decision, selected = [], [0.0] * 4, "none", []
+                    else:
+                        image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+                        with torch.inference_mode():
+                            pred = detector([weights.transforms()(image)])[0]
+                        items = proposals(pred, frame, detector, weights.transforms()(image), weights, tracks)
+                        items = add_secondary_candidates(items, frame, secondary_detector, secondary_weights)
+                        ui_rejected = interface_candidate_ids(items, frame)
+                        merged_rejected = merged_candidate_ids(items)
+                        excluded_ids = ui_rejected | merged_rejected
+                        eligible_items = [item for item in items if item["id"] not in excluded_ids]
+                        data = feature_data(detector, weights, frame, items, time_s, past)
+                        scores, branch_scores = model_scores(net, data)
+                        for item, score in zip(items, scores):
+                            item["editorial_score"] = float(score)
+                        # The old output helper indexes a phantom score when the branch
+                        # says recommend but the detector returned zero candidates.
+                        model_decision, selected = model_output(net, data) if items else ("uncertain", [])
+                        raw_model_selected_ids = [item["id"] for item in selected]
+                        # When several clear object detections score highly, an
+                        # uncertain scene-level branch must not hide them all.
+                        # Limit the visible choice to the five strongest subjects.
+                        if model_decision in ("uncertain", "out_of_scope"):
+                            prominent = [item for item in eligible_items
+                                         if item["source"] == "fasterrcnn"
+                                         and item["score"] >= .8
+                                         and item["editorial_score"] >= .8]
+                            if prominent:
+                                selected = sorted(prominent,
+                                                  key=lambda item: (box_area(item["box"]), item["editorial_score"]),
+                                                  reverse=True)[:RULES["max_independent_recommendations"]]
+                        # A crowded background can have many proposals while only
+                        # a few are plausible editorial subjects. Use the score
+                        # separation, not the raw proposal count, to reconsider
+                        # a branch-level out-of-scope veto.
+                        allow_initial_group = False
+                        if RULES["sparse_branch_override"] and model_decision == "out_of_scope" and len(items) >= 5:
+                            ranked = sorted(items, key=lambda z: -z["editorial_score"])
+                            plausible = [z for z in ranked if z["editorial_score"] >= 0.5]
+                            if (1 <= len(plausible) <= RULES["max_independent_recommendations"]
+                                    and len(plausible) <= 0.4 * len(items)
+                                    and len(plausible) < len(ranked)
+                                    and ranked[len(plausible)]["editorial_score"] <= 0.25):
+                                selected = plausible
+                                allow_initial_group = True
+                        split_items = [item for item in items if item["source"] == "tile_split_detector"
+                                       and item["score"] >= 0.5]
+                        if (model_decision == "recommend" and len(split_items) == 2
+                                and all(box_area(item["box"]) > max(
+                                    (box_area(old["box"]) for old in selected), default=0.0)
+                                        for item in split_items)):
+                            selected = split_items + selected
+                        # A strong class-agnostic static proposal can be
+                        # accompanied by a weak unrelated edge detection.
+                        # The relative-size check applies only to new starts;
+                        # existing online tracks continue through association.
+                        rescued = [item for item in items if item["source"].startswith("rpn_")
+                                   and item["editorial_score"] >= 0.7]
+                        if rescued:
+                            anchor = max(rescued, key=lambda item: item["editorial_score"])
+                            selected = [item for item in selected if item is anchor or not (
+                                item["source"] == "fasterrcnn" and item["score"] < 0.5
+                                and item["editorial_score"] <= anchor["editorial_score"] - 0.15
+                                and box_area(item["box"]) < 0.25 * box_area(anchor["box"]))]
+                        # Initial recommendations should not be monopolized by
+                        # clipped foreground props or tiny distant fragments
+                        # when a complete, confident central proposal exists.
+                        if (RULES["fragmentary_start_guard"] and model_decision == "out_of_scope"
+                                and not foreground_started and len(items) >= 5):
+                            high = [item for item in items if item["editorial_score"] >= 0.5]
+                            max_area = max((box_area(item["box"]) for item in items), default=0.0)
+                            def fragmentary(item):
+                                x1,y1,x2,y2=item["box"]
+                                return (x1 <= .01*frame.shape[1] or y1 <= .01*frame.shape[0]
+                                        or x2 >= .99*frame.shape[1] or y2 >= .99*frame.shape[0]
+                                        or box_area(item["box"]) < .1*max_area)
+                            central = [item for item in items if item["source"] == "fasterrcnn"
+                                       and item["score"] >= .8 and not fragmentary(item)
+                                       and abs((item["box"][0]+item["box"][2])/2/frame.shape[1]-.5) <= .3
+                                       and abs((item["box"][1]+item["box"][3])/2/frame.shape[0]-.5) <= .3]
+                            if 1 <= len(high) <= 2 and all(fragmentary(item) for item in high) and central:
+                                selected = [max(central,key=lambda item:item["score"])]
+                                allow_initial_group = False
+                        # If current-frame segmentation connects adjacent
+                        # detected parts into a tall subject, choose the whole
+                        # region rather than its contained parts.
+                        whole = next((item for item in eligible_items if item["source"] == "paired_part_grabcut"), None)
+                        if whole is not None:
+                            selected = [whole] + [item for item in selected
+                                                  if not duplicate_subject(item["box"], whole["box"])]
+                        selected = [item for item in selected if item["id"] not in excluded_ids]
+                        # An independently detected, tight single-animal box
+                        # may replace the rejected broad group even if the
+                        # frozen ranker has never seen this proposal source.
+                        if merged_rejected:
+                            broad_boxes = [item["box"] for item in items
+                                           if item["id"] in merged_rejected]
+                            for item in eligible_items:
+                                if (item["source"] == "ssdlite" and item["score"] >= .72
+                                        and item not in selected
+                                        and any(box_area(group) >= 1.8 * box_area(item["box"])
+                                                and intersection_fraction_of_smaller(
+                                                    group, item["box"]) >= .70
+                                                for group in broad_boxes)):
+                                    selected.append(item)
+                    selected_ids = [item["id"] for item in selected]
+                    hidden_ids, retired_ids = [], []
+                    if selected and not foreground_started and abstain_checkpoints >= RULES["late_start_abstain_checkpoints"]:
+                        cautious_startup = True
+                    startup_rejected, new_track_ids, next_start_probes = [], [], []
+                    associations, used = associate(tracks, eligible_items if not near_black else [], frame, data)
+                    matched_ids = set(associations)
+                    for track in tracks:
+                        if not track["alive"]:
+                            continue
+                        if track["id"] in matched_ids:
+                            cid = associations[track["id"]][0]
+                            item = next(item for item in items if item["id"] == cid)
+                            if track["miss_streak"] or not track.get("tracker_ok", True):
+                                box = item["box"]
+                                seed = tuple(round(v) for v in (box[0], box[1], box[2]-box[0], box[3]-box[1]))
+                                tracker = cv2.TrackerMIL_create()
+                                tracker.init(frame, seed)
+                                track["tracker"] = tracker
+                                track["tracker_ok"] = True
+                            track["box"] = item["box"]
+                            track["last_verified_box"] = item["box"]
+                            track["signature"] = patch_signature(frame, item["box"])
+                            track["visual_signature"] = data["features"][int(cid)-1][0].clone()
+                            if item.get("label") is not None and item["score"] >= .5:
+                                track["label"] = item["label"]
+                                track["label_score"] = item["score"]
+                            track["miss_streak"] = 0
+                        else:
+                            track["miss_streak"] += 1
+                            if track["miss_streak"] > RULES["dormant_max_missing_checkpoints"]:
+                                track["alive"] = False
+                                retired_ids.append(track["id"] + ":unmatched")
+                            else:
+                                hidden_ids.append(track["id"])
+                    candidate_track = {candidate_id: track_id for track_id, (candidate_id, _) in associations.items()}
+                    online_pairs = [(item["id"], candidate_track[item["id"]], item["box"])
+                                    for item in eligible_items if item["id"] in candidate_track]
+                    # Merge near-identical candidate boxes before consuming track slots.
+                    foreground_started_at_checkpoint = foreground_started
+                    selected_order = sorted(
+                        selected,
+                        key=(lambda z: -z["editorial_score"]) if cautious_startup else
+                            (lambda z: -box_area(z["box"])),
+                    )
+                    for item in selected_order:
+                        if item["id"] in used or any(online_duplicate(item, next(z for z in items if z["id"] == p[0]), data)
+                                                     for p in online_pairs):
+                            continue
+                        if len(online_pairs) >= RULES["max_independent_recommendations"]:
+                            break
+                        if (RULES["fragmentary_start_guard"] and model_decision == "out_of_scope"
+                                and item["source"] == "fasterrcnn"):
+                            x1,y1,x2,y2=item["box"]
+                            largest=max((box_area(other["box"]) for other in items),default=0.0)
+                            clipped=(x1<=.01*frame.shape[1] or y1<=.01*frame.shape[0]
+                                     or x2>=.99*frame.shape[1] or y2>=.99*frame.shape[0])
+                            fragment=clipped or box_area(item["box"])<.1*largest
+                            matched_anchor=any(
+                                candidate["source"]=="fasterrcnn" and candidate["score"]>=.8
+                                and (clipped or item["score"]<=.9*candidate["score"])
+                                and abs((candidate["box"][0]+candidate["box"][2])/2/frame.shape[1]-.5)<=.3
+                                and abs((candidate["box"][1]+candidate["box"][3])/2/frame.shape[0]-.5)<=.3
+                                and any(tid in matched_ids and (
+                                    overlap(candidate["box"],existing_box)>=.1 or
+                                    math.hypot(
+                                        (candidate["box"][0]+candidate["box"][2]
+                                         -existing_box[0]-existing_box[2])/2,
+                                        (candidate["box"][1]+candidate["box"][3]
+                                         -existing_box[1]-existing_box[3])/2)
+                                    <= .1*math.hypot(frame.shape[1],frame.shape[0]))
+                                    for _,tid,existing_box in online_pairs)
+                                for candidate in items)
+                            if fragment and matched_anchor:
+                                startup_rejected.append(item["id"])
+                                continue
+                        area = box_area(item["box"])
+                        prior_probe = prior_start_probe(item, prior_start_probes, frame.shape[1], frame.shape[0]) if cautious_startup else None
+                        baseline_area = prior_probe["baseline_area"] if prior_probe else area
+                        probe_age = prior_probe["age"] + 1 if prior_probe else 1
+                        if (item["source"].startswith("rpn_")
+                                and (foreground_started_at_checkpoint or cautious_startup)):
+                            startup_rejected.append(item["id"])
+                            continue
+                        if cautious_startup and (foreground_started_at_checkpoint or
+                                                 (foreground_started and not allow_initial_group)):
+                            permitted = (probe_age >= 2 and
+                                         area >= RULES["late_start_probe_growth_ratio"] * baseline_area and
+                                         area >= RULES["late_start_relative_peak_ratio"] * peak_admitted_area)
+                            if not permitted:
+                                startup_rejected.append(item["id"])
+                                next_start_probes.append({"box": item["box"], "baseline_area": baseline_area,
+                                                          "age": probe_age})
+                                continue
+                        box = item["box"]
+                        seed = tuple(round(v) for v in (box[0], box[1], box[2] - box[0], box[3] - box[1]))
+                        try:
+                            if seed[2] <= 0 or seed[3] <= 0:
+                                raise ValueError(f"invalid seed {seed}")
+                            tracker = cv2.TrackerMIL_create()
+                            tracker.init(frame, seed)
+                            tid = f"T{next_id:03d}"
+                            tracks.append({"id": tid, "tracker": tracker, "box": box, "alive": True,
+                                           "new_candidate_id": None, "last_verified_box": box,
+                                           "signature": patch_signature(frame, box), "miss_streak": 0,
+                                           "visual_signature": data["features"][int(item["id"])-1][0].clone(),
+                                           "label": item.get("label"), "label_score": item["score"],
+                                           "origin_source": item["source"],
+                                           "anchor_box": box,
+                                           "tracker_ok": True})
+                            candidate_track[item["id"]] = tid
+                            online_pairs.append((item["id"], tid, box))
+                            new_track_ids.append(tid)
+                            foreground_started = True
+                            next_id += 1
+                        except Exception as exc:
+                            init_errors.append(f"#{item['id']} {type(exc).__name__}: {exc}")
+                    prior_start_probes = next_start_probes
+                    # Use the more complete candidate box for the same tracked subject.
+                    canonical_pairs = []
+                    for cid, tid, box in online_pairs:
+                        identity_track = next(track for track in tracks if track["id"] == tid)
+                        allowed_items = [item for item in eligible_items
+                                         if not identity_conflict(identity_track, item, data)
+                                         and not (identity_track.get("label") == item.get("label") == 1
+                                                  and item["id"] != cid
+                                                  and float(torch.dot(identity_track["visual_signature"],
+                                                                      data["features"][int(item["id"])-1][0])) < .72)]
+                        best = canonical_candidate(box, allowed_items)
+                        candidate_track[best["id"]] = tid
+                        canonical_pairs.append((best["id"], tid, best["box"]))
+                        for track in tracks:
+                            if track["id"] == tid:
+                                track["box"] = best["box"]
+                                track["last_verified_box"] = best["box"]
+                                track["signature"] = patch_signature(frame, best["box"])
+                                track["visual_signature"] = data["features"][int(best["id"])-1][0].clone()
+                                if best.get("label") is not None and best["score"] >= .5:
+                                    track["label"] = best["label"]
+                                    track["label_score"] = best["score"]
+                    online_pairs = canonical_pairs
+                    # For overlapping recommendations, keep a single box and track.
+                    deduped = []
+                    for pair in sorted(online_pairs, key=lambda p: int(p[1][1:])):
+                        if any(online_duplicate(next(z for z in items if z["id"] == pair[0]),
+                                                next(z for z in items if z["id"] == kept[0]), data)
+                               for kept in deduped):
+                            retired_ids.append(pair[1] + ":duplicate_subject")
+                            for track in tracks:
+                                if track["id"] == pair[1]:
+                                    track["alive"] = False
+                            continue
+                        deduped.append(pair)
+                    online_ids = [pair[0] for pair in deduped[:RULES["max_independent_recommendations"]]]
+                    online_tracks = [pair[1] for pair in deduped[:RULES["max_independent_recommendations"]]]
+                    for pair in deduped:
+                        peak_admitted_area = max(peak_admitted_area, box_area(pair[2]))
+                    carry_ids = []
+                    for track in tracks:
+                        if (track["alive"] and track["id"] not in online_tracks
+                                and track["miss_streak"] == 1 and track.get("tracker_ok", True) and not near_black
+                                and reliable_box(track, frame)
+                                and appearance(track, frame) >= RULES["carry_appearance_min"]
+                                and len(online_tracks) + len(carry_ids) < RULES["max_independent_recommendations"]
+                                and not any(overlap(track["box"], pair[2]) >= RULES["carry_visible_conflict_iou"]
+                                            for pair in deduped)):
+                            competing_identity = any(
+                                (overlap(track["box"], item["box"]) >= .1 or
+                                 overlap(track["last_verified_box"], item["box"]) >= .1)
+                                and identity_conflict(track, item, data) for item in items)
+                            if (not competing_identity and
+                                    visual_carry_similarity(detector, weights, frame, track)
+                                    >= RULES["carry_visual_similarity_min"]):
+                                carry_ids.append(track["id"])
+                    hidden_ids = [tid for tid in hidden_ids if tid not in carry_ids]
+                    if online_ids or carry_ids:
+                        decision, decision_reason = "recommend", "online_subject_visible"
+                    elif cautious_startup and startup_rejected:
+                        decision, decision_reason = "none", "late_start_evidence_insufficient"
+                    else:
+                        decision = "uncertain" if model_decision == "recommend" else model_decision
+                        decision_reason = "no_visible_online_subject"
+                    if not foreground_started and items and not online_ids and not carry_ids:
+                        abstain_checkpoints += 1
+                    preview_name = f"f{frame_index:06d}.jpg"
+                    preview_file = f"previews/{preview_name}" if draw_preview(
+                        frame, items, tracks, set(online_ids), set(online_tracks + carry_ids),
+                        time_s, decision, output_dir / "previews" / preview_name
+                    ) else ""
+                    branch = dict(zip(checkpoint.get("branch_labels", BRANCH_LABELS), [round(s, 6) for s in branch_scores]))
+                    track_rows = [{"track_id": track["id"], "box_xyxy": [round(float(v), 1) for v in track["box"]],
+                                   "visible": track["id"] in online_tracks or track["id"] in carry_ids,
+                                   "last_detector_label": track.get("label"),
+                                   "matched_candidate_id": associations.get(track["id"], (None,))[0],
+                                   "match_iou": round(associations[track["id"]][1], 3) if track["id"] in associations else None}
+                                  for track in tracks if track["alive"]]
+                    row = {
+                        "time_s": f"{time_s:.3f}", "frame_index": frame_index, "read_status": "ok",
+                        "decision": decision, "model_decision": model_decision,
+                        "model_selected_candidate_ids": ";".join(raw_model_selected_ids),
+                        "policy_selected_candidate_ids": ";".join(selected_ids),
+                        "online_recommended_candidate_ids": ";".join(online_ids),
+                        "online_track_ids": ";".join(online_tracks),
+                        "online_carry_track_ids": ";".join(carry_ids),
+                        "hidden_track_ids": ";".join(hidden_ids),
+                        "retired_track_ids": ";".join(retired_ids),
+                        "startup_mode": "cautious" if cautious_startup else "standard",
+                        "startup_rejected_candidate_ids": ";".join(startup_rejected),
+                        "interface_rejected_candidate_ids": ";".join(sorted(ui_rejected, key=int)),
+                        "merged_rejected_candidate_ids": ";".join(sorted(merged_rejected, key=int)),
+                        "new_track_ids_at_checkpoint": ";".join(new_track_ids),
+                        "decision_reason": decision_reason,
+                        "active_track_ids": ";".join(track["id"] for track in tracks if track["alive"]),
+                        "candidate_count": len(items),
+                        "candidates_json": json.dumps([
+                            {"candidate_id": item["id"], "box_xyxy": [round(float(v), 1) for v in item["box"]],
+                             "source": item["source"], "proposal_score_uncalibrated": round(item["score"], 6),
+                             "detector_label": item.get("label"),
+                             "editorial_score_uncalibrated": round(item["editorial_score"], 6),
+                             "stable_track_id": candidate_track.get(item["id"])} for item in items
+                        ]),
+                        "tracks_json": json.dumps(track_rows),
+                        "branch_scores_uncalibrated": json.dumps(branch),
+                        "near_black_source_frame": near_black,
+                        "tracking_lost_ids_since_previous_checkpoint": ";".join(lost_since_checkpoint),
+                        "tracker_init_errors": " | ".join(init_errors),
+                        "preview_file": preview_file,
+                        "is_video_end": frame_index == frame_count - 1,
+                        "error": "",
+                    }
+                    for item in items:
+                        box = item["box"]
+                        candidate_writer.writerow({
+                            "time_s": f"{time_s:.3f}", "frame_index": frame_index, "candidate_id": item["id"],
+                            "source": item["source"], "box_x1": round(box[0], 1), "box_y1": round(box[1], 1),
+                            "box_x2": round(box[2], 1), "box_y2": round(box[3], 1),
+                            "proposal_score_uncalibrated": round(item["score"], 6),
+                            "editorial_score_uncalibrated": round(item["editorial_score"], 6),
+                            "model_selected": item["id"] in raw_model_selected_ids,
+                            "policy_selected": item["id"] in selected_ids,
+                            "online_recommended": item["id"] in online_ids,
+                            "stable_track_id": candidate_track.get(item["id"], ""),
+                            "startup_rejected": item["id"] in startup_rejected,
+                            "detector_label": item.get("label", ""),
+                        })
+                    past.extend((time_s, item["box"]) for item in items)
+                except Exception as exc:
+                    error = f"{type(exc).__name__}: {exc}"
+                    row = dict.fromkeys(TIMELINE_FIELDS, "")
+                    row.update(time_s=f"{time_s:.3f}", frame_index=frame_index, read_status="ok",
+                               decision="uncertain", model_decision="uncertain", error=error,
+                               near_black_source_frame=near_black, is_video_end=frame_index == frame_count - 1)
+                timeline_writer.writerow(row)
+                timeline_stream.flush()
+                candidate_stream.flush()
+                os.fsync(timeline_stream.fileno())
+                lost_since_checkpoint = []
+                log(f"CHECKPOINT frame={frame_index} t={time_s:.3f}s decision={row['decision']} "
+                    f"online={row['online_recommended_candidate_ids']} tracks={row['online_track_ids']} "
+                    f"candidates={row['candidate_count']} error={error}")
+    finally:
+        cap.release()
+    log("END")
+    return output_dir
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("video", type=Path, help="Any local video path (MP4, MOV, WebM, etc.)")
+    parser.add_argument("--until", type=float, help="Stop at this playback time, using no later frames")
+    parser.add_argument("--interval", type=float, default=1.0, help="Checkpoint spacing in seconds (default: 1)")
+    parser.add_argument("--output-dir", type=Path, help="New output directory; defaults under runs/")
+    parser.add_argument("--model", type=Path, help="Optional path to the SHA-verified editorial v3 candidate")
+    args = parser.parse_args()
+    video = args.video.expanduser().resolve()
+    safe_stem = re.sub(r"[^A-Za-z0-9_-]+", "_", video.stem)[:60] or "video"
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output = args.output_dir or HERE / "runs" / f"{safe_stem}_{stamp}"
+    print(run(video, output.expanduser().resolve(), args.interval, args.until, args.model), flush=True)
+
+
+if __name__ == "__main__":
+    main()

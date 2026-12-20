@@ -1,0 +1,24 @@
+video_id,frame_index,branch_label,positive_ids,negative_ids,invalid_ids,label_source,review_note
+12479444,50,recommend,1,,,user_scope_assistant_candidate_mapping_2026-12-20,Clear recognizable child/adult; user confirmed 2s and 6s; 3s same child
+12479444,75,recommend,1,,,user_scope_assistant_candidate_mapping_2026-12-20,Clear recognizable child/adult; user confirmed 2s and 6s; 3s same child
+12479444,150,recommend,1;4,,,user_scope_assistant_candidate_mapping_2026-12-20,Clear recognizable child/adult; user confirmed 2s and 6s; 3s same child
+17204609,0,recommend,1;2;3;4,,,user_scope_assistant_candidate_mapping_2026-12-20,Main clearly visible people offered for user choice; explicit per-box mapping by assistant
+17204609,25,recommend,1;2;4,,,user_scope_assistant_candidate_mapping_2026-12-20,Main clearly visible people offered for user choice; explicit per-box mapping by assistant
+17204609,125,recommend,1;2;3,,,user_scope_assistant_candidate_mapping_2026-12-20,Main clearly visible people offered for user choice; explicit per-box mapping by assistant
+17204609,150,recommend,1;6,,,user_scope_assistant_candidate_mapping_2026-12-20,Main clearly visible people offered for user choice; explicit per-box mapping by assistant
+17204609,200,recommend,1;2;3,,,user_scope_assistant_candidate_mapping_2026-12-20,Main clearly visible people offered for user choice; explicit per-box mapping by assistant
+17204609,250,recommend,1;2;3,,,user_scope_assistant_candidate_mapping_2026-12-20,Main clearly visible people offered for user choice; explicit per-box mapping by assistant
+15571403,0,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+15571403,24,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+15571403,96,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+15571403,144,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+15571403,216,none,,1;2,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+15571403,240,none,,1;2,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+15571403,288,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+15571403,336,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+15571403,480,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+15571403,960,none,,1,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+15571403,1392,none,,,,user_scope_assistant_candidate_mapping_2026-12-20,No individually followable text subject in ocean/foam; entire video no recommendation
+17800462,0,recommend,1;2,,,user_scope_assistant_candidate_mapping_2026-12-20,Both recognizable dogs; user confirmed separate recommendations at start
+17800462,150,recommend,1;2,,,user_scope_assistant_candidate_mapping_2026-12-20,Both recognizable dogs; user confirmed separate recommendations at start
+17800462,270,recommend,1;4,,,user_scope_assistant_candidate_mapping_2026-12-20,Both recognizable dogs; user confirmed separate recommendations at start
