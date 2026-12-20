@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>视频主体跟随 · 本机预览</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand"><span class="brand-mark">◉</span> 视频主体跟随 <span class="tag">本机版 · 第 13 天</span></div>
+      <p>选一个视频，让推荐框随画面出现。选定主体、写一句话，然后导出跟随效果。</p>
+    </header>
+
+    <nav class="demo-nav hidden" aria-label="案例导航"><a href="/">← 返回案例列表</a></nav>
+    <section class="demo-context panel hidden" aria-labelledby="detail-title">
+      <span class="step">案例详情</span>
+      <h1 id="detail-title">正在加载案例…</h1>
+      <p id="detail-category" class="demo-category"></p>
+      <p id="detail-description"></p>
+      <p class="demo-boundary">训练素材的演示结果，仅用于了解操作与已知表现，不能视为新视频准确率。</p>
+    </section>
+
+    <section class="demo-section panel" aria-labelledby="demo-title">
+      <div class="demo-heading"><div><span class="step">先看例子</span><h2 id="demo-title">不同画面的推荐方式</h2></div><p>这些是训练或规则回归素材的演示，不代表新视频准确率。点击卡片即可播放并检查。</p></div>
+      <div id="demos" class="demo-grid"></div>
+    </section>
+
+    <section class="upload panel" aria-labelledby="upload-title">
+      <div>
+        <span class="step">01 / 视频</span>
+        <h1 id="upload-title">从视频开始</h1>
+        <p>选择本机 MP4 或 MOV，分析会在这台电脑上运行。建议先用 5–20 秒的片段。</p>
+      </div>
+      <div class="upload-actions">
+        <label class="file-button" for="file">选择 MP4 / MOV 视频</label>
+        <input id="file" type="file" accept="video/mp4,video/quicktime,.mp4,.mov">
+        <span id="filename" class="filename">尚未选择文件</span>
+        <button id="analyze" class="primary" disabled>分析视频</button>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite">准备就绪</div>
+    </section>
+
+    <section id="workspace" class="workspace hidden" aria-label="视频预览与编辑">
+      <div class="viewer panel">
+        <div class="section-heading"><span class="step">02 / 预览</span><span id="time-label">0.0 秒</span></div>
+        <div class="stage" id="stage">
+          <video id="video" playsinline preload="metadata"></video>
+          <img id="mov-frame" class="hidden" alt="MOV 视频预览帧">
+          <canvas id="overlay" aria-label="点击推荐框来选择主体"></canvas>
+        </div>
+        <div class="playback">
+          <button id="play" type="button" aria-label="播放或暂停">播放 ▶</button>
+          <input id="scrubber" type="range" min="0" max="0" step="0.01" value="0" aria-label="视频时间进度条">
+          <span id="duration">0:00 / 0:00</span>
+        </div>
+        <p id="frame-note" class="frame-note">绿色是可选主体，琥珀色是当前选择。播放到对应时刻，推荐才会出现。</p>
+        <div id="checkpoints" class="checkpoints" aria-label="检查时刻"></div>
+      </div>
+
+      <aside class="editor panel">
+        <span class="step">03 / 主体与文字</span>
+        <h2>让文字跟着谁？</h2>
+        <p class="muted">点击画面里的框，或在下面选择一条推荐轨迹。</p>
+        <div id="tracks" class="tracks"></div>
+        <div class="divider"></div>
+        <label for="label-text" class="field-label">要显示的文字</label>
+        <input id="label-text" type="text" maxlength="40" placeholder="例如：继续向前">
+        <div class="angle-field">
+          <label for="angle">环绕方向 <output id="angle-value" for="angle">270°</output></label>
+          <input id="angle" type="range" min="0" max="359" step="1" value="270">
+          <p>选中主体并输入文字后，直接拖动画面上的文字，沿虚线环选择任意方向。滑杆也可以微调。</p>
+        </div>
+        <p id="selection" class="selection">尚未选择主体</p>
+        <button id="export" class="primary wide" disabled>导出跟随视频</button>
+        <p id="export-status" class="muted" role="status" aria-live="polite"></p>
+        <a id="download" class="download hidden" download="text_follow.mp4">下载 MP4 ↗</a>
+        <p class="fine-print">第一版导出最长边不超过 1080 像素；文字位置由检查点之间插值，隐藏主体时不显示。导出的 MP4 暂不保留音轨。</p>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

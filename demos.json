@@ -1,0 +1,32 @@
+[
+  {
+    "session_id": "d5424b649acb",
+    "title": "月亮",
+    "category": "静止 · 单主体 · MOV",
+    "description": "全程保留一个清晰主体；也展示 MOV 的逐帧预览。"
+  },
+  {
+    "session_id": "b330b8122670",
+    "title": "玩耍的猫",
+    "category": "运动 · 单主体 · 8 秒",
+    "description": "猫改变姿势和位置，T001 在各检查点持续可见。"
+  },
+  {
+    "session_id": "2852e0778ad6",
+    "title": "柚子与背景物",
+    "category": "静止 · 两个物体 · 12 秒",
+    "description": "只选择更明确的柚子，没有把旁边的物体当成主体。"
+  },
+  {
+    "session_id": "1ffb169defb5",
+    "title": "装饰纸杯蛋糕",
+    "category": "复杂画面 · 一个推荐 · 29 秒",
+    "description": "手与糕点同时出现，推荐持续落在中心纸杯蛋糕。"
+  },
+  {
+    "session_id": "ebfb388dc5f3",
+    "title": "杯子碎裂",
+    "category": "动态碎片 · 不推荐 · 8 秒",
+    "description": "没有稳定可跟随对象；界面全程不显示推荐框。"
+  }
+]

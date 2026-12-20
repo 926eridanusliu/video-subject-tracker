@@ -1,0 +1,11 @@
+data/
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+*.mp4
+*.mov
+*.MOV
+*.webm
+*.pt
+!model/editorial_v1.pt
