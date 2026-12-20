@@ -28,7 +28,7 @@ python server.py
 
 ## 实验候选
 
-`train_editorial_v2.py`、`train_editorial_v3.py` 及对应小型候选权重记录已审核视频上的推荐器续训；`train_editorial_v4.py` 是未晋级的拟合实验。`recommend_video_v18.py` 至 `recommend_video_v34_face_candidate.py` 记录候选框、实例分割、人脸补框和跨帧身份关联的迭代。最新 v34 在竖屏已审核录屏中补出了开头和末帧真人脸部，并保留了 7–8 秒轨迹；狐獴 7 秒一个重叠候选仍需复核。**所有 v18–v34 均是实验脚本，未接入界面；当前界面仍运行 v17/v1。** 逐轮证据、旧视频回归与留出视频状态见 `training_rounds/2026-12-20/README.md`。
+`train_editorial_v2.py`、`train_editorial_v3.py` 及对应小型候选权重记录已审核视频上的推荐器续训；`train_editorial_v4.py` 是未晋级的拟合实验。`recommend_video_v18.py` 至 `recommend_video_v34_face_candidate.py` 记录候选框、实例分割、人脸补框和跨帧身份关联的迭代。最新 v34 在竖屏已审核录屏中补出了开头和末帧真人脸部，并保留了 7–8 秒轨迹；狐獴 7 秒 #3 是否作为独立推荐有视觉歧义，用户倾向推荐但不将此单帧作为硬性门槛；v34 保持冻结，等待未参与调参的新视频盲测。**所有 v18–v34 均是实验脚本，未接入界面；当前界面仍运行 v17/v1。** 逐轮证据、旧视频回归与留出视频状态见 `training_rounds/2026-12-20/README.md`。
 
 ## 当前边界
 
