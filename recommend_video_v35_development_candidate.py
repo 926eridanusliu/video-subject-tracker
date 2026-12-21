@@ -88,6 +88,7 @@ RULES = {
     "same_class_crowd_mask_probe": True,
     "bottom_right_portrait_overlay_guard": True,
     "animal_only_startup_rescue": True,
+    "crowded_animal_partial_start_hide": True,
     "tracker_update_stride_when_crowded": 5,
     "portrait_face_rescue": True,
     "portrait_face_min_score": .90,
@@ -1482,6 +1483,33 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                                     track["label"] = best["label"]
                                     track["label_score"] = best["score"]
                     online_pairs = canonical_pairs
+                    if RULES["crowded_animal_partial_start_hide"]:
+                        animal_peers = [item for item in eligible_items
+                                        if item["source"] == "maskrcnn"
+                                        and item.get("label") in range(16, 26)]
+                        if len(animal_peers) >= 3:
+                            quality_kept = []
+                            for cid, tid, box in online_pairs:
+                                item = next(z for z in eligible_items if z["id"] == cid)
+                                width, height = box[2] - box[0], box[3] - box[1]
+                                partial_new_animal = (
+                                    tid in new_track_ids and item["source"] == "maskrcnn"
+                                    and item.get("label") in range(16, 26)
+                                    and item["score"] < .8 and height > 0
+                                    and width < 1.2 * height
+                                    and any(other is not item and other.get("label") == item.get("label")
+                                            and box_coverage(box, other["box"]) >= .2
+                                            for other in animal_peers))
+                                if partial_new_animal:
+                                    # Keep its initialized identity available for
+                                    # the next checkpoint, but do not present a
+                                    # fragment as a usable text anchor yet.
+                                    hidden_ids.append(tid)
+                                    log(f"QUALITY_HOLD frame={frame_index} track={tid} candidate={cid}"
+                                        " reason=partial_new_animal")
+                                else:
+                                    quality_kept.append((cid, tid, box))
+                            online_pairs = quality_kept
                     # For overlapping recommendations, keep a single box and track.
                     deduped = []
                     for pair in sorted(online_pairs, key=lambda p: int(p[1][1:])):

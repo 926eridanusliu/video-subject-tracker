@@ -1,0 +1,7 @@
+video_id,frame_index,time_s,candidate_ids,review_status,user_decision,implementation_note
+17564564,0,0.000,1,user_confirmed,Recommend the clearly framed deer from the first frame,Startup rescue accepted
+17179777,480,16.016,1,user_accepted_approximate_group,Central overlapping deer may share a box; user asked how many deer are visible,Assistant visually counts about six in total with central occlusion
+17179777,521,17.384,2,user_accepted_approximate_group,Candidate 2 contains two deer; splitting to individual deer is not required yet,Do not treat this group box as a hard failure
+17564603,210,7.007,4,user_rejected_partial_box,Candidate 4 covers only half of the deer,Hold incomplete new animal candidate from visible recommendations while keeping its track alive
+ScreenRecording_13-06-18,1020,17.008,1;2,user_confirmed,Show only the two complete gull boxes and exclude legs and overlays,Other candidate numbering varies by checkpoint
+ScreenRecording_13-06-18,1139,18.992,1;2,user_confirmed,Show only the two complete gull boxes and exclude the comment overlay,Other candidate numbering varies by checkpoint
