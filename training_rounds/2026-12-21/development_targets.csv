@@ -1,0 +1,9 @@
+video_id,frame_index,time_s,issue_type,observed_candidate_ids,desired_behavior,label_source,note
+ScreenRecording_13-06-18,960,16.007,interface_or_prop_false_positive,4,reject,assistant_visual_pending_user,Bottom right comment overlay and bin must not consume recommendation slot
+ScreenRecording_13-06-18,1080,18.008,fragment_duplicate,7,reject,assistant_visual_pending_user,Leg-only box is not another gull
+ScreenRecording_13-06-18,1139,18.992,interface_false_positive,8,reject,assistant_visual_pending_user,Bottom right comment overlay is not a followable subject
+17564564,0,0.000,startup_miss,1,recommend,assistant_visual_pending_user,Single running deer is clear at the first frame
+17179777,0,0.000,multi_subject_recall,1;2;3;4,offer_separate_candidates,assistant_visual_pending_user,Four clear deer appear at the start; additional instance candidates may be found
+17179777,521,17.384,merged_instance,1,split_or_hide_group_box,assistant_visual_pending_user,Central box crosses two separately recognizable deer
+17564603,150,5.005,background_false_positive,4,reject,assistant_visual_pending_user,Background cylinder is not a subject in the herd clip
+17564603,210,7.007,merged_instance,3,split_or_hide_group_box,assistant_visual_pending_user,Center box covers two separately recognizable deer
