@@ -1,0 +1,19 @@
+{
+  "purpose": "Prospective blind evaluation after v35 development fixes; this is not a UI release or a weight retrain",
+  "frozen_on_client_date": "2026-12-21",
+  "repository_commit": "885b639c07331737564da38466f6a5c1c0aee890",
+  "entry_script": "recommend_video_v35_development_candidate.py",
+  "entry_script_sha256": "4bee90b4f7c3cee59f715a3e11e030b0f0b81c58e5a84f8ec44b3916f3ca1170",
+  "editorial_model_sha256": "ced2c177abf8e3d1f7b6830689e299acfbbdc4052aba805510caf91f2287b83d",
+  "mask_rcnn_sha256": "73cbd0190fcbe3ba339921fbce2c3a0b6bb9126c9a133c85e43a2a8e060a109e",
+  "yunet_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+  "video_registration": "Record filenames, byte sizes and SHA-256 before decoding; reject duplicates of videos already reviewed or used to tune rules",
+  "run_protocol": "Run each full video with one-second checkpoints and the final decodable frame, preserving timeline, candidates, preview images, errors and runtime",
+  "review_protocol": "Inspect the first pass for missing selectable subjects, partial or merged boxes, track identity, screen UI false positives, deliberate abstention and runtime; preserve first-pass artifacts before any tuning",
+  "candidate_constraints": [
+    "One video with three to five moving subjects and brief overlap or occlusion",
+    "One portrait or screen-recorded video containing both real subjects and visible interface controls, preferably including a real subject near the lower right",
+    "One scenic or fluid video without a clearly independent followable subject"
+  ],
+  "video_manifest": "pending new videos"
+}
