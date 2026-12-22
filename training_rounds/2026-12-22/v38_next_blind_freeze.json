@@ -1,0 +1,27 @@
+{
+  "purpose": "Candidate freeze for new portrait social-screen blind videos after reviewed-video v38 development",
+  "status": "experimental; not released to the browser UI",
+  "entry_script": "recommend_video_v38_portrait_rescue_candidate.py",
+  "entry_script_sha256": "333e2305974d95cdb3c1e885a355aeb91360d8f5e4752dea35645858b4b8dd48",
+  "editorial_model_sha256": "ced2c177abf8e3d1f7b6830689e299acfbbdc4052aba805510caf91f2287b83d",
+  "mask_rcnn_sha256": "73cbd0190fcbe3ba339921fbce2c3a0b6bb9126c9a133c85e43a2a8e060a109e",
+  "yunet_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+  "development_regressions": [
+    "new partly occluded cat screen: complete 13-checkpoint regression",
+    "previous two-cat screen: complete 31-checkpoint regression",
+    "previous seagull/bread screen: three reviewed keyframes only"
+  ],
+  "blind_protocol": "Register source SHA-256 and byte size before decoding, run frozen entry and weights through full video at one-second checkpoints plus last decodable frame, preserve first-pass artifacts before human review or tuning.",
+  "needed_unseen_cases": [
+    "partially occluded small animal in a different portrait screen recording",
+    "object-only portrait social video without an animal or person",
+    "multiple species or sequentially appearing subjects in portrait social video"
+  ],
+  "known_risks": [
+    "A bottom-avatar layout cue may fail on other platform interfaces",
+    "The two fixed crops and match threshold were tuned on reviewed videos",
+    "Object-only screens and new species after an existing subject have not been blind-tested",
+    "Five-second cat box contains some surrounding fabric; accepted temporarily by the user",
+    "A good checkpoint sequence does not prove all intermediate frames remain correct"
+  ]
+}
