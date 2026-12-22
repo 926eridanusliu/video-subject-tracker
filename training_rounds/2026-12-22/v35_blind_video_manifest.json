@@ -1,0 +1,23 @@
+{
+  "purpose": "Sealed v35 prospective blind videos; source bytes registered before any frame decoding or visual review",
+  "freeze_reference": "../2026-12-21/v35_next_blind_freeze.json",
+  "entry_script_sha256": "4bee90b4f7c3cee59f715a3e11e030b0f0b81c58e5a84f8ec44b3916f3ca1170",
+  "selection_note": "The three completed new MP4 files in Downloads on 2026-12-22; the zero-byte ScreenRecording_12-22-2026 10-23-08_1.MP4 was excluded",
+  "videos": [
+    {
+      "filename": "16663824_3840_2160_25fps.mp4",
+      "size_bytes": 40491735,
+      "sha256": "e590a1896b54528da3239ccbdf06f21b90e9fce03397292af3f3e7640bc23ef9"
+    },
+    {
+      "filename": "857102-hd_1280_720_30fps.mp4",
+      "size_bytes": 9371549,
+      "sha256": "0a8a45d25d59cee92f211403501cdd654b8e14c952d1faae80502498a821e9ab"
+    },
+    {
+      "filename": "14216810_3840_2160_30fps.mp4",
+      "size_bytes": 24601216,
+      "sha256": "42b5928f2b91d25bf924dafa1a393d1915296895356ba49419342d13435aba1f"
+    }
+  ]
+}

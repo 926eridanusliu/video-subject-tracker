@@ -1,0 +1,45 @@
+{
+  "purpose": "Hashes of untouched v35 first-pass outputs before code changes",
+  "frozen_script_sha256": "4bee90b4f7c3cee59f715a3e11e030b0f0b81c58e5a84f8ec44b3916f3ca1170",
+  "runs": {
+    "16663824_3840_2160_25fps.mp4": {
+      "output_dir": "data/holdout_v35_20261222/clip_16663824",
+      "checkpoint_rows": 10,
+      "error_checkpoints": 0,
+      "preview_count": 10,
+      "preview_set_sha256": "084cfc36123d5664dacc9d1c7ff0f9cd9ce8b353eea820a5ab04e574623e1ed4",
+      "files_sha256": {
+        "timeline.csv": "aa7efff8a1c89327ac3f2466739754f0b788d69423d611546667a1c5e451273c",
+        "candidates.csv": "9f3628257d0d83fc5b9ec635ecdd7ce8b8ad718d97db213f42b62762bdec92be",
+        "version_config.json": "e9b396adfd5a0c3aa95de1205636306703217619c61e56ae45b018460fac212c",
+        "run.log": "1e167140f9c75d1ce34b5a0f041592a0bf18c0e288511ba3a286e486b8c823aa"
+      }
+    },
+    "857102-hd_1280_720_30fps.mp4": {
+      "output_dir": "data/holdout_v35_20261222/clip_857102",
+      "checkpoint_rows": 29,
+      "error_checkpoints": 1,
+      "preview_count": 28,
+      "preview_set_sha256": "e6d6a19fbebe893a8c522d878676c93a5010ceb842c904ac06d902c122f009da",
+      "files_sha256": {
+        "timeline.csv": "10a1e11b6b0cb2cca74a7348045dbb1fc535ed7703f9775fee3d47da48f4a77d",
+        "candidates.csv": "17b83d805c32f57dbb069b44ad037777029822818015945f3eff91bd0862df26",
+        "version_config.json": "543727d3198029ac4d5e922ecad4885eb6328f2b98a96fb24b92a2f3725d455b",
+        "run.log": "a20b1f73122df8c6505f40a3e6719c03f255e671d58360110236a329646f2431"
+      }
+    },
+    "14216810_3840_2160_30fps.mp4": {
+      "output_dir": "data/holdout_v35_20261222/clip_14216810",
+      "checkpoint_rows": 15,
+      "error_checkpoints": 0,
+      "preview_count": 15,
+      "preview_set_sha256": "e98c0fdb14bd24b439a47fef6c63086030ded7065686caf6ddcd671e3814265f",
+      "files_sha256": {
+        "timeline.csv": "6f633b064c264864a3a4347d492cf9edc2df495b0adbe79a281412d97e8a7c81",
+        "candidates.csv": "bcf091e87c793ecf2218b88894713692495da1b63dc37e48f5a6c3a3f1052b7f",
+        "version_config.json": "a22bd9a49fcee955587cb73376eba05644564cc94a777debd6e4bf7361fc094a",
+        "run.log": "c57763b03adf78ffddc5c7aedd38f61947e5464b34c3fe9b86effa1560bb44ce"
+      }
+    }
+  }
+}
