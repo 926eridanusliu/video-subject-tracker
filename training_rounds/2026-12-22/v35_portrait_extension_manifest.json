@@ -1,0 +1,11 @@
+{
+  "purpose": "Prospective portrait holdout extension, registered before frame decoding",
+  "freeze_reference": "../2026-12-21/v35_next_blind_freeze.json",
+  "frozen_entry_script_sha256": "4bee90b4f7c3cee59f715a3e11e030b0f0b81c58e5a84f8ec44b3916f3ca1170",
+  "selection_note": "This file was zero bytes when the earlier three-video manifest was made; it is now complete. The earlier batch has already been visually reviewed, but the frozen v35 entry and weights are unchanged. This extension was not used to tune them.",
+  "video": {
+    "filename": "ScreenRecording_12-22-2026 10-23-08_1.MP4",
+    "size_bytes": 50992143,
+    "sha256": "c5c8d5e2de9ff1ab9575aba12f592f5ab89b738c4ad4ee73bb638b79c51a7653"
+  }
+}

@@ -86,6 +86,8 @@ RULES = {
     "mask_peer_composite_guard": True,
     "sudden_size_collapse_hide": True,
     "same_class_crowd_mask_probe": True,
+    "historical_same_class_mask_probe": True,
+    "portrait_cat_group_low_editorial_guard": True,
     "bottom_right_portrait_overlay_guard": True,
     "animal_only_startup_rescue": True,
     "crowded_animal_partial_start_hide": True,
@@ -785,7 +787,7 @@ def mask_iou(a, b):
     return intersection / union if union else 0.0
 
 
-def add_mask_candidates(items, frame, mask_model):
+def add_mask_candidates(items, frame, mask_model, tracks):
     height, width = frame.shape[:2]
     primary = [item for item in items if item["source"] == "fasterrcnn"]
     crowded = any(overlap(a["box"], b["box"]) >= .10
@@ -795,6 +797,16 @@ def add_mask_candidates(items, frame, mask_model):
                   for label in {item.get("label") for item in primary}}
         crowded = crowded or any(count >= 3 and label in range(16, 26)
                                  for label, count in counts.items())
+    if (RULES["historical_same_class_mask_probe"] and len(primary) == 1
+            and primary[0].get("label") in range(16, 26)):
+        # A current composite proposal can conceal several subjects that had
+        # separate identities in earlier checkpoints. Probe instances again
+        # when at least two still-live same-class tracks intersect it.
+        composite = primary[0]
+        crowded = crowded or sum(
+            bool(track["alive"] and track.get("label") == composite["label"]
+                 and overlap(track["last_verified_box"], composite["box"]) >= .05)
+            for track in tracks) >= 2
     if not RULES["mask_instance_candidates"] or not (height >= 1.5 * width or crowded):
         return items, [], []
     tensor = torch.from_numpy(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB).copy()).permute(2, 0, 1).float() / 255
@@ -1208,7 +1220,7 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                         with torch.inference_mode():
                             pred = detector([weights.transforms()(image)])[0]
                         items = proposals(pred, frame, detector, weights.transforms()(image), weights, tracks)
-                        items, mask_ids, mask_suppressed = add_mask_candidates(items, frame, mask_model)
+                        items, mask_ids, mask_suppressed = add_mask_candidates(items, frame, mask_model, tracks)
                         items, face_ids = add_face_candidates(items, frame, face_model, tracks)
                         ui_rejected = interface_candidate_ids(items, frame)
                         eligible_items = [item for item in items if item["id"] not in ui_rejected]
@@ -1216,10 +1228,28 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                         scores, branch_scores = model_scores(net, data)
                         for item, score in zip(items, scores):
                             item["editorial_score"] = float(score)
+                        # When a portrait screen recording has two strong
+                        # animal subjects (one may be mislabeled as person while
+                        # stretching), low-editorial-score laptop/keyboard
+                        # fragments remain raw candidates, not online tracks.
+                        cats = [item for item in eligible_items
+                                if item["source"] == "maskrcnn" and item.get("label") == 17
+                                and item["score"] >= .65]
+                        strong_subjects = [item for item in eligible_items
+                                           if item["source"] == "maskrcnn"
+                                           and item["editorial_score"] >= .7]
+                        if (RULES["portrait_cat_group_low_editorial_guard"]
+                                and frame.shape[0] >= 1.5 * frame.shape[1]
+                                and (len(cats) >= 2 or (cats and len(strong_subjects) >= 2))):
+                            eligible_items = [item for item in eligible_items
+                                              if item.get("label") == 17
+                                              or item["editorial_score"] >= .5]
                         # The old output helper indexes a phantom score when the branch
                         # says recommend but the detector returned zero candidates.
                         model_decision, selected = model_output(net, data) if items else ("uncertain", [])
                         raw_model_selected_ids = [item["id"] for item in selected]
+                        eligible_ids = {item["id"] for item in eligible_items}
+                        selected = [item for item in selected if item["id"] in eligible_ids]
                         # When several clear object detections score highly, an
                         # uncertain scene-level branch must not hide them all.
                         # Limit the visible choice to the five strongest subjects.

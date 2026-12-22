@@ -1,0 +1,16 @@
+{
+  "purpose": "Hashes of untouched portrait v35 first-pass outputs before code changes",
+  "source_sha256": "c5c8d5e2de9ff1ab9575aba12f592f5ab89b738c4ad4ee73bb638b79c51a7653",
+  "script_sha256": "4bee90b4f7c3cee59f715a3e11e030b0f0b81c58e5a84f8ec44b3916f3ca1170",
+  "output_dir": "data/holdout_v35_20261222/portrait_extension",
+  "checkpoint_rows": 31,
+  "error_checkpoints": 0,
+  "preview_count": 31,
+  "preview_set_sha256": "d44d2f75ca40e43cf4e7c290f9c7d11c47def88d6416994b0424b28b97e50b90",
+  "files_sha256": {
+    "timeline.csv": "f9bc504a16cededfaaea2b73abedb893352aa9dbfd8d9671a10f782dd2e51ebe",
+    "candidates.csv": "8bd64989990320af0b24280f23cc9f4836c20b07b17539e606a452728f61aeb6",
+    "version_config.json": "7012e35c9f00a317247277478ad0e13f0b8f2373fc0e6b25da6b118437a812bc",
+    "run.log": "6c90e3a523b0fb0c563dc449cde182d4f61bb62412d1bea7df2a30bf691ff1eb"
+  }
+}
