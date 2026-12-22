@@ -1,0 +1,16 @@
+{
+  "purpose": "Frozen v36 portrait first pass; recorded before visual review",
+  "source_sha256": "1169b47e6e1e51c7a3ef480a6f0338b2950344fde3f0d92f93ceb4b5847b79eb",
+  "script_sha256": "9bb39ce743e2eb3ee88c80bbfd20cf5317018625fb97a537295ac962ab752c4d",
+  "output_dir": "data/holdout_v36_portrait_20261222/new_screen_recording",
+  "checkpoint_rows": 13,
+  "error_checkpoints": 1,
+  "preview_count": 12,
+  "preview_set_sha256": "2ba1a4e5ba98aedea75bc09d519b0281d1eba22f94fbbe066101b52ccd1f8438",
+  "files_sha256": {
+    "timeline.csv": "9f26f46ca414f02384dd955f76e01c4473443ca2cc556d75a31b0a4e0a26359e",
+    "candidates.csv": "fcb185449cb20e2d610eddba277e2686cb8ecebc41096d0fca4ceedccab152d0",
+    "version_config.json": "44c25bf1a9bf9233bad7e15f2cf0056ddbf39ac060eca5e036b2f776d03666f7",
+    "run.log": "e364ea0376f1f52493c263d04bbf63087ba54e3573b8cd527528445b28a42f76"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "purpose": "Prospective portrait generalization check after the v36 postblind candidate fusion change",
+  "registered_before_decoding": true,
+  "repository_commit": "df456b377d94e5f5c8703f92291a1a4c19921ef4",
+  "entry_script": "recommend_video_v36_postblind_candidate.py",
+  "entry_script_sha256": "9bb39ce743e2eb3ee88c80bbfd20cf5317018625fb97a537295ac962ab752c4d",
+  "editorial_model_sha256": "ced2c177abf8e3d1f7b6830689e299acfbbdc4052aba805510caf91f2287b83d",
+  "mask_rcnn_sha256": "73cbd0190fcbe3ba339921fbce2c3a0b6bb9126c9a133c85e43a2a8e060a109e",
+  "yunet_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+  "video": {
+    "filename": "ScreenRecording_12-22-2026 11-30-24_1.MP4",
+    "size_bytes": 20894247,
+    "sha256": "1169b47e6e1e51c7a3ef480a6f0338b2950344fde3f0d92f93ceb4b5847b79eb"
+  },
+  "protocol": "Run complete video at one-second checkpoints and the last decodable frame; preserve raw CSV, previews, logs and version config before visual review or tuning."
+}
