@@ -8,7 +8,7 @@
 
 目前本机界面已支持上传、从已有推荐轨迹中选择、文字方向预览和导出；**关键帧补框、纠正身份及修正后继续跟随尚未实现**。实验 v41 只通过已审核素材的开发回归，未接入界面，也没有新视频泛化结论。第一版不承诺任意物体都能自动找到、密集遮挡下每个个体都能分开、逐帧身份绝不跳转，或即时完成较长视频的分析。
 
-接下来的优先级是：先用已审核素材区分“缺候选 / 候选选错 / 跨帧跟错 / 界面误报”，再设计关键帧修正闭环；只有当同一批难例上的可用主体数、修正次数和处理时间有净收益时，才引入额外模型或继续训练推荐器。范围与成本复盘见 [`training_rounds/2026-12-23/project_cost_scope_review.md`](training_rounds/2026-12-23/project_cost_scope_review.md)。
+接下来的优先级是：先用已审核素材区分“缺候选 / 候选选错 / 跨帧跟错 / 界面误报”，再设计关键帧修正闭环；只有当同一批难例上的可用主体数、修正次数和处理时间有净收益时，才引入额外模型或继续训练推荐器。实施事项见 [Issue #1](https://github.com/926eridanusliu/video-subject-tracker/issues/1)。范围与成本复盘见 [`training_rounds/2026-12-23/project_cost_scope_review.md`](training_rounds/2026-12-23/project_cost_scope_review.md)；十个已审核关键画面的故障归因见 [`training_rounds/2026-12-23/fault_attribution_review.md`](training_rounds/2026-12-23/fault_attribution_review.md)。
 
 ## 运行
 

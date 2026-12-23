@@ -1,0 +1,11 @@
+clip,frame_index,time_s,user_expected,first_pass_online,primary_fault,contributing_fault,evidence,reviewed_v41_status
+kitten_occlusion,0,0.000,1;2,1;2,none_visible,raw_model_missed_1_but_policy_restored,"User accepted hand and vessel; first-pass visible choices already match",same_choices
+kitten_occlusion,150,5.000,1;2;3,4;3;1;2,selection_false_positive,model_ranked_4_and_missed_2_3,"Candidate #4 is the unwanted food bowl; all three cats already have candidates",extra_removed
+object_cup_screen,0,0.000,1;2;4;5,1;2;3;4,ui_false_positive_and_selection_miss,raw_model_selected_only_1,"#3 is platform UI; right package #5 exists as a candidate but is not online",choices_match
+person_cat_dog_screen,1500,25.003,1;2;5,1;2;3;4;5,selection_false_positive,low_scoring_fragments_admitted,"#3/#4 are unwanted partial objects; target person dog cat candidates exist",extra_removed
+kitten_occlusion,600,20.000,1;2;4_and_whole_kitten,4;1;2,missing_usable_candidate,part_whole_occlusion,"Head #2 and lower body #4 exist; no box covers the whole kitten",whole_kitten_6_added_and_accepted_on_this_frame
+object_cup_screen,991,16.518,1_and_whole_package,1,missing_usable_candidate,partial_or_overbroad_package_proposals,"Cup #1 exists; no usable independent whole-package box",whole_package_6_added_and_accepted_on_this_frame
+person_cat_dog_screen,1200,20.002,1;2;3,1;5;2;4;3,selection_false_positive,low_scoring_non_subjects_admitted,"#4/#5 are furniture or mat; target person dog cat-containing vessel exist",extra_removed
+kitten_occlusion,853,28.433,2,3;4;1;2,selection_false_positive,top_fragment_and_non_subjects_admitted,"#2 is usable kitten; #1/#3/#4 are unwanted hand top fragment and vessel parts",extra_removed
+person_cat_dog_screen,600,10.001,1,1;2;3,online_extra_carry_or_start,policy_also_selected_extras,"Raw model chose person #1; visible online list additionally includes #2/#3; no identity swap proved",extra_removed
+person_cat_dog_screen,1788,29.803,1;2,1;2;4;5;3,online_extra_carry_or_start,policy_also_selected_extras,"Raw model chose person #1 and dog #2; online list adds #3/#4/#5 fragments",extra_removed
