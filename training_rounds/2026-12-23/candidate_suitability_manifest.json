@@ -1,0 +1,52 @@
+{
+  "purpose": "Registered source files and suitability assessment for new portrait social-screen blind v38 run; all files registered before model inference",
+  "frozen_entry_script_sha256": "333e2305974d95cdb3c1e885a355aeb91360d8f5e4752dea35645858b4b8dd48",
+  "files": [
+    {
+      "filename": "ScreenRecording_12-23-2026 09-58-18_1.MP4",
+      "size_bytes": 57690925,
+      "sha256": "295987937cb6f5eaf605a45281735025067cddd0de0614346e29530766cbb737",
+      "orientation": "portrait",
+      "duration_seconds_approx": 29.84,
+      "suitability": "suitable",
+      "inspection_note": "Person and black-white cat in hanging bowl throughout, golden dog appears near end; platform UI present. Covers new distinguishable animal joining and moving partially occluded cat."
+    },
+    {
+      "filename": "copy_CED80D40-2945-49FA-94E7-C3BFFFB45FC8.MOV",
+      "size_bytes": 45286076,
+      "sha256": "011a4ea5e22be9ac5757a137a28e99cb07825d275bf13a296794f3b70da0e340",
+      "orientation": "portrait",
+      "duration_seconds_approx": 28.47,
+      "suitability": "suitable",
+      "inspection_note": "Small tabby kitten initially partly hidden under adult cat, then hand lifts kitten into clear view; platform UI present. Covers small partially occluded animal and recovery."
+    },
+    {
+      "filename": "11900789_1920_1080_30fps.mp4",
+      "size_bytes": 7278195,
+      "sha256": "76e2b9681650ab90794b5a5a86f6b404d54c32e5038b8901bd544ed4ab646b2d",
+      "orientation": "landscape",
+      "duration_seconds_approx": 14.18,
+      "suitability": "supplementary_only",
+      "inspection_note": "Cup and saucer enter, settle, and remain clear. Good object-only content but 1920x1080 with no portrait social UI, so does not fulfill current portrait object-only slot."
+    },
+    {
+      "filename": "ScreenRecording_12-23-2026 10-17-09_1.MP4",
+      "size_bytes": 32218980,
+      "sha256": "f52093cd1cfb71b55dfda67173a19d1eb0591798c172bc2d857538327b24cd6f",
+      "orientation": "portrait",
+      "duration_seconds_approx": 16.54,
+      "suitability": "suitable",
+      "inspection_note": "Social-screen product presentation: pink cup moved and turned while pink packaging remains in background; no prominent animal or person, caption and navigation controls visible. Covers object-only portrait social video."
+    }
+  ],
+  "remaining_requirement": null,
+  "blind_run_started": true,
+  "blind_run_scope": [
+    "copy_CED80D40-2945-49FA-94E7-C3BFFFB45FC8.MOV",
+    "ScreenRecording_12-23-2026 10-17-09_1.MP4",
+    "ScreenRecording_12-23-2026 09-58-18_1.MP4"
+  ],
+  "supplementary_excluded": "11900789_1920_1080_30fps.mp4",
+  "blind_run_status": "first_pass_complete; assistant spot review recorded; user truth pending",
+  "first_pass_artifact_hashes": "v38_first_pass_artifact_hashes.json"
+}

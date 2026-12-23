@@ -1,0 +1,11 @@
+clip,time_s,frame_index,recommend_candidate_ids,exclude_candidate_ids,review_status,review_note
+kitten_occlusion,0.000,0,1;2,,user_reviewed,"Hand #1 and container #2 may be offered even though the user can select neither."
+kitten_occlusion,5.000,150,1;2;3,4,user_reviewed,"Offer center adult cat #1, upper kitten #2, lower kitten #3; only these three subjects."
+object_cup_screen,0.000,0,1;2;4;5,3,user_reviewed,"Offer central cup #1, hand #2, left packaging #4 and right packaging #5. Exclude bottom platform UI #3."
+person_cat_dog_screen,25.003,1500,1;2;5,3;4,user_reviewed,"Offer person #1, dog #2 and cat #5 only; exclude narrow fragments."
+kitten_occlusion,20.000,600,1;2;4,,user_reviewed_with_missing_candidate,"Adult cat #1 and separate kitten head #2 and body #4 can be offered; ideally add a third box around the entire kitten."
+object_cup_screen,16.518,991,1,,user_reviewed_with_missing_candidate,"Continue offering cup #1 plus an independent whole packaging-box choice; current candidates do not clearly enclose the whole packaging box."
+person_cat_dog_screen,20.002,1200,1;2;3,4;5,user_reviewed,"Offer person #1, dog #2, and container #3 containing the partly occluded cat. Prefer recognizable living subjects in this scene, while allowing the cat-containing vessel as a proxy; exclude furniture and mat."
+kitten_occlusion,28.433,853,2,1;3;4;5,user_reviewed,"Only #2 is needed; its box adequately covers the kitten. Do not offer hand, partial vessel, tiny top fragment or broad bottom candidate here."
+person_cat_dog_screen,10.001,600,1,2;3;4;5;6,user_reviewed,"Offer only the person at this checkpoint; the cat at the top and tiny background detection do not need a visible recommendation."
+person_cat_dog_screen,29.803,1788,1;2,3;4;5;6,user_reviewed,"Offer person and dog only. Do not add a cat-containing vessel when it is hard to identify; exclude left and right narrow fragments and broad floor candidate."
