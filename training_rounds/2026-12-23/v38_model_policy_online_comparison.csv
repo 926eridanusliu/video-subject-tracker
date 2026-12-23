@@ -1,0 +1,11 @@
+clip,frame_index,human_existing_ids,raw_model_ids,policy_selected_ids,online_ids,model_exact_existing,online_exact_existing,model_only_missing,model_only_extra,policy_only_extra,online_only_extra,missing_whole_candidate
+kitten_occlusion,0,1;2,2,1;2,1;2,False,True,1,,,,False
+kitten_occlusion,150,1;2;3,1;4,1;2;3;4,4;3;1;2,False,False,2;3,4,4,4,False
+object_cup_screen,0,1;2;4;5,1,1;2;3;4,1;2;3;4,False,False,2;4;5,,3,3,False
+person_cat_dog_screen,1500,1;2;5,2,1;2;3;4;5,1;2;3;4;5,False,False,1;5,,3;4,3;4,False
+kitten_occlusion,600,1;2;4,,1;2,4;1;2,False,True,1;2;4,,,,True
+object_cup_screen,991,1,1;3;5,1;3;5,1,False,True,,3;5,3;5,,True
+person_cat_dog_screen,1200,1;2;3,2;3,1;2;3;4,1;5;2;4;3,False,False,1,,4,4;5,False
+kitten_occlusion,853,2,3,1;2;3,3;4;1;2,False,False,2,3,1;3,1;3;4,False
+person_cat_dog_screen,600,1,1,6;2;3,1;2;3,True,False,,,2;3;6,2;3,False
+person_cat_dog_screen,1788,1;2,1;2,1;2;3;4,1;2;4;5;3,True,False,,,3;4,3;4;5,False
