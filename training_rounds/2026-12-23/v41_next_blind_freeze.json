@@ -1,0 +1,24 @@
+{
+  "purpose": "Freeze user-accepted v41 candidate recovery for unseen portrait video checks",
+  "status": "experimental; user accepted two reviewed box boundaries; browser UI still v17",
+  "entry_script": "recommend_video_v41_postblind_candidate.py",
+  "entry_script_sha256": "5624a0713a06be25c3b18871cb9f6f64215c565212b128ab2958cbf07165db7d",
+  "weights": "unchanged from v38/v40; verify their recorded hashes before each blind run",
+  "development_cases": [
+    "kitten_occlusion: 30 checkpoints, added whole-cat choice #6 at 20 s",
+    "object_cup_screen: 18 checkpoints, added whole-package choice #6 at final frame",
+    "person_cat_dog_screen: 31 checkpoints"
+  ],
+  "blind_protocol": "Register each unseen source video byte size and SHA-256 before decoding. Run this frozen script and the recorded weights through the complete video at one-second checkpoints plus the last decodable frame. Preserve first-pass outputs and hashes before human review or tuning. Never reclassify a development clip as blind.",
+  "needed_unseen_cases": [
+    "portrait animal with two distinct animals partly overlapping, to detect false part-whole merges",
+    "portrait product video with a bright large prop but no package, to detect false color expansion",
+    "portrait product with package and moving cup, to check separate identities across checkpoints"
+  ],
+  "known_risks": [
+    "Whole-cat rectangle includes a hand between visible head and body in the accepted frame",
+    "Whole-package rectangle includes some background and cup edge in the accepted frame",
+    "HSV color and geometry heuristics were tuned on reviewed clips",
+    "Checkpoint agreement does not establish correctness of every intermediate frame"
+  ]
+}
