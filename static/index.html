@@ -20,6 +20,7 @@
       <h1 id="detail-title">正在加载案例…</h1>
       <p id="detail-category" class="demo-category"></p>
       <p id="detail-description"></p>
+      <p id="demo-preview-guide" class="demo-preview-guide"></p>
       <p class="demo-boundary">训练素材的演示结果，仅用于了解操作与已知表现，不能视为新视频准确率。</p>
     </section>
 
@@ -53,6 +54,10 @@
     <section id="workspace" class="workspace hidden" aria-label="视频预览与编辑">
       <div class="viewer panel">
         <div class="section-heading"><span class="step">02 / 预览</span><span id="time-label">0.0 秒</span></div>
+        <div id="demo-live-input" class="demo-live-input hidden">
+          <label for="demo-label-text">输入文字，直接预览跟随效果</label>
+          <input id="demo-label-text" type="text" maxlength="40" placeholder="例如：猫猫向前走">
+        </div>
         <div class="stage" id="stage">
           <video id="video" playsinline preload="metadata"></video>
           <img id="mov-frame" class="hidden" alt="MOV 视频预览帧">

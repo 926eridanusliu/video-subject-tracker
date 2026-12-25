@@ -3,8 +3,9 @@ const demoId = location.pathname.match(/^\/demo\/([a-f0-9]{12})$/)?.[1] || null;
 document.body.classList.toggle('demo-mode', !!demoId);
 const ui = {file:$('file'),filename:$('filename'),engine:$('analysis-version'),versionNote:$('version-note'),resultVersion:$('result-version'),
   analyze:$('analyze'),status:$('status'),workspace:$('workspace'),demos:$('demos'),
-  detailTitle:$('detail-title'),detailCategory:$('detail-category'),detailDescription:$('detail-description'),
+  detailTitle:$('detail-title'),detailCategory:$('detail-category'),detailDescription:$('detail-description'),demoPreviewGuide:$('demo-preview-guide'),
   video:$('video'),image:$('mov-frame'),canvas:$('overlay'),play:$('play'),scrubber:$('scrubber'),duration:$('duration'),tracks:$('tracks'),checkpoints:$('checkpoints'),time:$('time-label'),
+  demoLiveInput:$('demo-live-input'),demoText:$('demo-label-text'),
   note:$('frame-note'),text:$('label-text'),angle:$('angle'),angleValue:$('angle-value'),selection:$('selection'),export:$('export'),
   exportStatus:$('export-status'),download:$('download')};
 let session = null, chosen = null, visibleBoxes = [], currentIndex = -1;
@@ -105,6 +106,13 @@ function choose(track) {
 
 function showSession() {
   localStorage.setItem('video_follow_last_session', session.id);
+  chosen = null; visibleBoxes = [];
+  ui.text.value = ''; ui.demoText.value = '';
+  ui.text.disabled = !!demoId && !session.tracks.length;
+  ui.angle.disabled = !!demoId && !session.tracks.length;
+  ui.demoLiveInput.classList.toggle('hidden', !demoId || !session.tracks.length);
+  ui.selection.textContent = '尚未选择主体';
+  ui.download.classList.add('hidden');
   ui.resultVersion.textContent = session.analysis_version === 'v41' ?
     '当前结果来自实验版 v41；推荐框仍可能漏选、重复或跟错对象。' : '当前结果来自基础版 v17。';
   ui.workspace.classList.remove('hidden');
@@ -149,14 +157,30 @@ function showSession() {
     ui.checkpoints.append(button);
   }
   seek(0);
+  if (demoId) {
+    if (session.tracks.length) {
+      choose(session.tracks[0].id);
+      ui.demoPreviewGuide.textContent = '已为你选中主体。在视频上方输入文字，画面会立即预览跟随效果；播放视频或拖动进度条，可以查看文字如何跟随。';
+    } else {
+      ui.selection.textContent = '这个案例没有可跟随的推荐主体';
+      ui.demoPreviewGuide.textContent = '此案例展示系统不推荐主体的情况，因此没有可添加跟随文字的对象。';
+    }
+  }
   ui.play.textContent = '播放 ▶';
-  ui.scrubber.value = 0;
   ui.exportStatus.textContent = isMov() ? 'MOV 使用静音的逐帧预览；导出也暂不保留音轨。' : '';
   updateExportButton();
   draw();
 }
 
-ui.text.addEventListener('input', () => {ui.download.classList.add('hidden');updateExportButton();draw();});
+function updateLabel(source) {
+  const value = source.value;
+  if (source !== ui.text) ui.text.value = value;
+  if (source !== ui.demoText) ui.demoText.value = value;
+  ui.download.classList.add('hidden');
+  updateExportButton(); draw();
+}
+ui.text.addEventListener('input', () => updateLabel(ui.text));
+ui.demoText.addEventListener('input', () => updateLabel(ui.demoText));
 function setAngle(value) {
   angle = (Number(value) + 360) % 360;
   ui.angle.value = String(Math.round(angle) % 360);
