@@ -6,6 +6,7 @@ import argparse
 import json
 import math
 import mimetypes
+import os
 import re
 import subprocess
 import sys
@@ -24,12 +25,28 @@ from render import read_timeline, render_video
 HERE = Path(__file__).resolve().parent
 DATA = HERE / 'data'
 SCRIPT = HERE / 'recommend_video_v17.py'
+EXPERIMENTAL_SCRIPT = HERE / 'recommend_video_v41_postblind_candidate.py'
 STATIC = HERE / 'static'
 MAX_UPLOAD = 300 * 1024 * 1024
 jobs: dict[str, dict] = {}
 guard = threading.Lock()
 inference_queue = ThreadPoolExecutor(max_workers=1, thread_name_prefix='inference')
 export_queue = ThreadPoolExecutor(max_workers=1, thread_name_prefix='export')
+
+
+def experimental_models() -> tuple[Path, Path]:
+    """Resolve local-only optional weights without making v17 depend on them."""
+    mask = Path(os.environ.get('VIDEO_V41_MASK_MODEL',
+                            str(Path.home() / 'Downloads' / 'maskrcnn_resnet50_fpn_v2_coco-73cbd019.pth')))
+    face = Path(os.environ.get('VIDEO_V41_FACE_MODEL',
+                            str(Path.home() / 'Downloads' / 'face_detection_yunet_2023mar.onnx')))
+    return mask.expanduser(), face.expanduser()
+
+
+def experimental_ready() -> bool:
+    mask, face = experimental_models()
+    return (EXPERIMENTAL_SCRIPT.is_file() and (HERE / 'model' / 'editorial_v3_candidate.pt').is_file()
+            and mask.is_file() and face.is_file())
 
 
 def create_mov_preview(source: Path, output: Path, frames: int, fps: float,
@@ -90,10 +107,17 @@ def run_inference(job_id: str) -> None:
         job = jobs[job_id]
         job['state'] = 'running'
         video, output = Path(job['video']), DATA / 'runs' / job_id / 'inference'
+        version = job.get('analysis_version', 'v17')
     try:
-        if not SCRIPT.is_file():
+        script = EXPERIMENTAL_SCRIPT if version == 'v41' else SCRIPT
+        if not script.is_file():
             raise FileNotFoundError('找不到推理脚本')
-        command = [sys.executable, str(SCRIPT), str(video), '--output-dir', str(output)]
+        command = [sys.executable, str(script), str(video), '--output-dir', str(output)]
+        if version == 'v41':
+            if not experimental_ready():
+                raise FileNotFoundError('实验版所需模型文件不齐全')
+            mask, face = experimental_models()
+            command += ['--mask-model', str(mask), '--face-model', str(face)]
         process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                    text=True, bufsize=1)
         log = []
@@ -107,6 +131,12 @@ def run_inference(job_id: str) -> None:
         if process.wait() != 0:
             raise RuntimeError('推理失败：' + ''.join(log[-8:])[-1200:])
         rows = read_timeline(output / 'timeline.csv')
+        if version == 'v41':
+            config = json.loads((output / 'version_config.json').read_text(encoding='utf-8'))
+            decoded_frames = int(config['source_frame_count'])
+            if 0 < decoded_frames <= job['frames']:
+                with guard:
+                    job['frames'] = decoded_frames
         if any(row['decision'] == 'recommend' for row in rows) and not any(row['boxes'] for row in rows):
             raise RuntimeError('推荐时间线缺少可见轨迹')
         if video.suffix.lower() == '.mov':
@@ -170,6 +200,11 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             if path == '/api/upload':
+                version = self.headers.get('X-Analysis-Version', 'v17')
+                if version not in ('v17', 'v41'):
+                    return self.json_response({'error': '未知的分析版本'}, 400)
+                if version == 'v41' and not experimental_ready():
+                    return self.json_response({'error': '实验版模型文件不齐全，请选基础版或配置本机模型路径'}, 400)
                 size = int(self.headers.get('Content-Length', '0'))
                 if size < 1 or size > MAX_UPLOAD:
                     return self.json_response({'error': '请选择 300 MB 以内的 MP4 或 MOV 视频'}, 400)
@@ -199,6 +234,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('视频无法读取，请换一个 MP4 或 MOV 文件')
                 with guard:
                     jobs[job_id] = {'id': job_id, 'kind': 'inference', 'state': 'queued',
+                                    'analysis_version': version,
                                     'name': Path(name).name[:120], 'video': str(dest),
                                     'frames': frames, 'fps': fps, 'width': width, 'height': height,
                                     'checkpoints_seen': 0}
@@ -281,7 +317,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             if path == '/api/health':
-                return self.json_response({'ready': SCRIPT.is_file()})
+                return self.json_response({'ready': SCRIPT.is_file(),
+                                           'experimental_v41_ready': experimental_ready()})
             if path == '/api/demos':
                 manifest = HERE / 'demos.json'
                 demos = json.loads(manifest.read_text(encoding='utf-8')) if manifest.is_file() else []
@@ -325,6 +362,7 @@ class Handler(BaseHTTPRequestHandler):
                 w, h = job['width'], job['height']
                 scale = min(1., 960 / max(w, h))
                 return self.json_response({'id': session_id, 'name': job['name'],
+                                           'analysis_version': job.get('analysis_version', 'v17'),
                                            'fps': job['fps'], 'frames': job['frames'],
                                            'width': w, 'height': h, 'analysis_width': round(w * scale),
                                            'analysis_height': round(h * scale), 'timeline': rows,

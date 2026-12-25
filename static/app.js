@@ -1,7 +1,8 @@
 const $ = id => document.getElementById(id);
 const demoId = location.pathname.match(/^\/demo\/([a-f0-9]{12})$/)?.[1] || null;
 document.body.classList.toggle('demo-mode', !!demoId);
-const ui = {file:$('file'),filename:$('filename'),analyze:$('analyze'),status:$('status'),workspace:$('workspace'),demos:$('demos'),
+const ui = {file:$('file'),filename:$('filename'),engine:$('analysis-version'),versionNote:$('version-note'),resultVersion:$('result-version'),
+  analyze:$('analyze'),status:$('status'),workspace:$('workspace'),demos:$('demos'),
   detailTitle:$('detail-title'),detailCategory:$('detail-category'),detailDescription:$('detail-description'),
   video:$('video'),image:$('mov-frame'),canvas:$('overlay'),play:$('play'),scrubber:$('scrubber'),duration:$('duration'),tracks:$('tracks'),checkpoints:$('checkpoints'),time:$('time-label'),
   note:$('frame-note'),text:$('label-text'),angle:$('angle'),angleValue:$('angle-value'),selection:$('selection'),export:$('export'),
@@ -61,14 +62,15 @@ ui.file.addEventListener('change', () => {
 ui.analyze.addEventListener('click', async () => {
   const file = ui.file.files[0];
   if (!file) return;
+  const version = ui.engine.value;
   session = null; chosen = null;
   ui.workspace.classList.add('hidden');
   ui.download.classList.add('hidden');
   ui.analyze.disabled = true;
   try {
-    status(`正在接收 ${file.name}…`);
+    status(`正在接收 ${file.name}，将使用 ${version === 'v41' ? '实验版 v41' : '基础版 v17'}…`);
     const start = await json('/api/upload', {method:'POST', headers:{'Content-Type':'application/octet-stream',
-      'X-File-Name':encodeURIComponent(file.name)},body:file});
+      'X-File-Name':encodeURIComponent(file.name),'X-Analysis-Version':version},body:file});
     while (true) {
       const job = await json(`/api/status/${start.job_id}`);
       if (job.state === 'error') throw new Error(job.error || '分析失败');
@@ -80,7 +82,7 @@ ui.analyze.addEventListener('click', async () => {
     session = await json(`/api/session/${start.job_id}`);
     history.replaceState({}, '', `/?session=${session.id}`);
     showSession();
-    status(`分析完成：${session.timeline.length} 个检查点，${session.tracks.length} 条可选轨迹。`);
+    status(`${session.analysis_version === 'v41' ? '实验版 v41' : '基础版 v17'}分析完成：${session.timeline.length} 个检查点，${session.tracks.length} 条可选轨迹。`);
   } catch(error) {
     status(`无法完成分析：${error.message}`);
   } finally {
@@ -103,6 +105,8 @@ function choose(track) {
 
 function showSession() {
   localStorage.setItem('video_follow_last_session', session.id);
+  ui.resultVersion.textContent = session.analysis_version === 'v41' ?
+    '当前结果来自实验版 v41；推荐框仍可能漏选、重复或跟错对象。' : '当前结果来自基础版 v17。';
   ui.workspace.classList.remove('hidden');
   ui.video.pause(); movPlaying = false; movTime = 0; shownFrame = -1;
   ui.video.onerror = () => {
@@ -360,6 +364,18 @@ async function restoreSession() {
     if (demoId) ui.detailDescription.textContent = '案例暂时无法加载，请返回案例列表。';
   }
 }
+async function loadEngineAvailability() {
+  try {
+    const health = await json('/api/health');
+    const ready = !!health.experimental_v41_ready;
+    ui.engine.querySelector('option[value="v41"]').disabled = !ready;
+    ui.versionNote.textContent = ready ?
+      '实验版 v41 可能处理较慢；仅当前分析使用，基础版仍为默认。' :
+      '实验版所需的本机模型文件不齐全，暂时只能使用基础版。';
+  } catch {
+    ui.versionNote.textContent = '暂时无法检查实验版，基础版仍可使用。';
+  }
+}
 async function loadDemos() {
   try {
     const demos = await json('/api/demos');
@@ -394,3 +410,4 @@ async function loadDemos() {
 }
 restoreSession();
 loadDemos();
+loadEngineAvailability();

@@ -35,6 +35,13 @@
         <p>选择本机 MP4 或 MOV，分析会在这台电脑上运行。建议先用 5–20 秒的片段。</p>
       </div>
       <div class="upload-actions">
+        <label class="version-choice" for="analysis-version">分析版本
+          <select id="analysis-version" aria-describedby="version-note">
+            <option value="v17">基础版 v17（默认）</option>
+            <option value="v41" disabled>实验版 v41</option>
+          </select>
+        </label>
+        <span id="version-note" class="version-note">实验版正在检查本机模型文件。</span>
         <label class="file-button" for="file">选择 MP4 / MOV 视频</label>
         <input id="file" type="file" accept="video/mp4,video/quicktime,.mp4,.mov">
         <span id="filename" class="filename">尚未选择文件</span>
@@ -57,6 +64,7 @@
           <span id="duration">0:00 / 0:00</span>
         </div>
         <p id="frame-note" class="frame-note">绿色是可选主体，琥珀色是当前选择。播放到对应时刻，推荐才会出现。</p>
+        <p id="result-version" class="version-note"></p>
         <div id="checkpoints" class="checkpoints" aria-label="检查时刻"></div>
       </div>
 
