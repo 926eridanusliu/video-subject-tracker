@@ -4,7 +4,7 @@
 
 | 想做什么 | 从哪里开始 | 当前状态 |
 | --- | --- | --- |
-| 先看操作和下载安装包 | [公开演示页](https://video-subject-tracker-local.ariana0926-liu.chatgpt.site/) | 页面是预设轨迹的交互示意；ZIP 运行基础版 v17 |
+| 先看操作和下载安装包 | [公开演示页](https://video.ariana0926.com/) | 页面是预设轨迹的交互示意；ZIP 运行基础版 v17 |
 | 在仓库中运行工具 | `python server.py`，详见下文“运行” | 默认 v17；v41 需本机额外权重并主动选择 |
 | 理解识别、推荐、追踪和文字导出 | [项目结构导览](项目结构.md) | 区分在线规则与训练权重 |
 | 查看人工审核和实验结论 | [`training_rounds/`](training_rounds/) | 已审核素材的开发回归，不是新视频准确率 |
@@ -34,7 +34,7 @@ python server.py
 
 打开 <http://127.0.0.1:8765>。首次分析时，TorchVision 可能需要下载预训练 Faster R-CNN 检测权重；仓库内的 `model/editorial_v1.pt` 是本项目训练得到的推荐模型，推理时会校验 SHA-256。服务只监听本机，关闭终端进程即可停止。
 
-教授展示用的公开页面是 <https://video-subject-tracker-local.ariana0926-liu.chatgpt.site/>。页面提供预设轨迹的操作示意和 Mac/Windows 本机体验包；它不接收视频，也不在 Cloudflare 上运行 PyTorch。`release/build_release.py` 从运行所需文件生成 v17 ZIP 并校验推荐权重，`website/build_site.py` 复制该 ZIP、写入 SHA-256 并生成静态展示页。公开包不含作者视频、训练数据或 v41 的大型外部模型。首次运行需安装 Python 依赖并下载 TorchVision 检测权重；Windows 启动脚本尚未在 Windows 设备上实测。
+教授展示用的公开页面是 <https://video.ariana0926.com/>。页面提供预设轨迹的操作示意和 Mac/Windows 本机体验包；它不接收视频，也不在 Cloudflare 上运行 PyTorch。`release/build_release.py` 从运行所需文件生成 v17 ZIP 并校验推荐权重，`website/build_site.py` 复制该 ZIP、写入 SHA-256 并生成静态展示页。公开包不含作者视频、训练数据或 v41 的大型外部模型。首次运行需安装 Python 依赖并下载 TorchVision 检测权重；Windows 启动脚本尚未在 Windows 设备上实测。
 
 选择小于 300 MB 的 MP4 或 MOV，点击“分析视频”。推荐框会按每秒一个检查点出现；点击框或右侧轨迹，输入 1–40 个字的单行文字，在画面上拖动文字或虚线环调整 360° 方向，也可以用滑杆微调。虚线环只用于编辑，不会写入导出视频。当前只导出一条选中轨迹，最长边为 1080 像素，**不保留音轨**。
 
