@@ -2,6 +2,8 @@ data/
 __pycache__/
 *.py[cod]
 .venv/
+release/dist/
+website/dist/
 .DS_Store
 *.mp4
 *.mov

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="视频主体跟随研究原型：下载到自己的电脑，在本机分析视频、选择主体并添加跟随文字。">
+  <title>视频主体跟随 · 本机体验版</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar wrap">
+    <a class="brand" href="#top" aria-label="视频主体跟随首页"><span class="brand-mark"></span>视频主体跟随</a>
+    <nav aria-label="页面导航"><a href="#preview">操作示意</a><a href="#install">下载安装</a><a href="#limits">当前边界</a></nav>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <span class="eyebrow">研究原型 · 本机体验版 v17</span>
+        <h1>让文字<br><em>跟着主体走。</em></h1>
+        <p class="lead">选择一段视频，系统提出可跟随的主体。选中目标、写下文字，调整它相对于主体的方向，实时预览后导出。</p>
+        <div class="hero-actions"><a class="button primary" href="video-subject-tracker-local-v17.zip" download>下载本机体验包</a><a class="button secondary" href="#preview">先看操作示意</a></div>
+        <p class="small">Mac / Windows · ZIP 约 151 KB · 首次运行另需下载 Python 依赖和检测模型</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div><div class="target-shape"></div><div class="focus-box"></div><span class="art-label">这就是我想说的</span><span class="art-time">00:04 / 00:12</span></div>
+    </section>
+
+    <section id="preview" class="preview-section">
+      <div class="wrap preview-grid">
+        <div class="section-copy"><span class="eyebrow">交互式操作示意</span><h2>先体验文字如何<br>围绕主体移动</h2><p>这是预设轨迹的界面演示，用来说明操作方式。它不是识别模型的测试结果；真实视频请下载后在本机分析。</p><label for="demo-text">你想显示什么文字？</label><input id="demo-text" type="text" maxlength="30" value="跟着主体走" autocomplete="off"><label for="demo-angle">文字方向 <output id="angle-output">270°</output></label><input id="demo-angle" type="range" min="0" max="359" value="270"><button id="demo-play" class="play-button" type="button" aria-pressed="false">播放示意</button></div>
+        <div class="demo-card"><div class="demo-top"><span>本机预览 / 示例轨迹</span><span class="live-dot">示意</span></div><div class="demo-stage" id="demo-stage" aria-label="主体跟随文字的示意动画"><div class="horizon"></div><div class="land land-a"></div><div class="land land-b"></div><div class="subject" id="demo-subject"><svg viewBox="0 0 130 84" role="img" aria-label="简笔画纸船"><path d="M7 43h116L97 73H31Z" fill="#f5e4bb" stroke="#16384a" stroke-width="3"/><path d="M65 8v35H29Z" fill="#f0c645" stroke="#16384a" stroke-width="3"/><path d="M69 11v32h32Z" fill="#fff8dd" stroke="#16384a" stroke-width="3"/></svg><span class="subject-box"></span><span class="subject-id">T001</span><span class="demo-label" id="demo-label">跟着主体走</span></div><div class="wave wave-one"></div><div class="wave wave-two"></div></div><div class="demo-foot"><span>预设主体轨迹 · 拖动角度可实时调整</span><span id="demo-time">00:00</span></div></div>
+      </div>
+    </section>
+
+    <section class="workflow wrap" aria-labelledby="workflow-title"><span class="eyebrow">真实工具的流程</span><h2 id="workflow-title">三步，在自己的电脑上完成</h2><div class="steps"><article><span class="step-num">01</span><h3>上传本机视频</h3><p>选择 MP4 或 MOV。网页服务只监听你电脑的 <code>127.0.0.1</code>，上传操作不会把素材发送到此展示网站。</p></article><article><span class="step-num">02</span><h3>选择与预览</h3><p>检测器提出候选，推荐器选择可跟随主体。选中轨迹后输入文字，播放时调整方向并检查跟随效果。</p></article><article><span class="step-num">03</span><h3>导出视频</h3><p>把跟随文字合成到 MP4。当前导出一条选中轨迹，最长边 1080 像素，暂不保留音轨。</p></article></div></section>
+
+    <section id="install" class="install-section"><div class="wrap install-grid"><div><span class="eyebrow">下载安装</span><h2>把原型带到你的电脑</h2><p>ZIP 只包含运行所需代码、界面和小型推荐权重；不含作者的视频、运行记录或大型检测器权重。第一次运行会安装依赖并下载检测权重，之后视频在本机处理。</p><a class="button primary" href="video-subject-tracker-local-v17.zip" download>下载 ZIP 安装包</a><p class="checksum">SHA-256 <code id="checksum">__CHECKSUM__</code></p></div><div class="install-card"><h3>开始使用</h3><ol><li>安装 Python 3.11 或更新版本，并完整解压 ZIP。</li><li><strong>Mac：</strong>终端进入解压目录，运行 <code>zsh ./start-mac.command</code>。</li><li><strong>Windows：</strong>双击 <code>start-windows.bat</code>，保持服务窗口打开。</li><li>浏览器打开 <code>http://127.0.0.1:8765/</code>，上传自己的视频。</li></ol><p>完整操作和故障说明见压缩包中的 <code>README.md</code>。</p></div></div></section>
+
+    <section id="limits" class="limits wrap"><span class="eyebrow">当前边界</span><h2>这是可试用的研究原型</h2><div class="limit-grid"><p>识别与推荐仍可能漏框、框得不准或跨帧跟错；目前还不能在关键帧手动画框修正。</p><p>下载包提供稳定基础版 v17。实验 v41 依赖额外外部权重，暂不包含在公开体验包中。</p><p>不保存音轨；首次安装依赖和模型需要联网，并可能花费一些时间。展示页不接收视频文件。</p></div></section>
+  </main>
+  <footer class="wrap"><span>视频主体跟随 · 本机研究原型</span><span>所有真实视频处理均在访客电脑上完成</span></footer>
+</body>
+</html>

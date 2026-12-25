@@ -17,6 +17,9 @@ FONT_PATHS = [
     Path('/System/Library/Fonts/STHeiti Medium.ttc'),
     Path('/System/Library/Fonts/Hiragino Sans GB.ttc'),
     Path('/System/Library/Fonts/Supplemental/Arial Unicode.ttf'),
+    Path('C:/Windows/Fonts/msyh.ttc'),
+    Path('C:/Windows/Fonts/simsun.ttc'),
+    Path('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'),
 ]
 
 
