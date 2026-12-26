@@ -21,6 +21,10 @@ def main() -> None:
     (DIST / "index.html").write_text(html.replace("__CHECKSUM__", digest), encoding="utf-8")
     for name in ("style.css", "app.js"):
         shutil.copyfile(SOURCE / name, DIST / name)
+    assets = DIST / "assets"
+    assets.mkdir(exist_ok=True)
+    for name in ("cat_showcase.webm", "cat_showcase_poster.jpg"):
+        shutil.copyfile(SOURCE / "assets" / name, assets / name)
     shutil.copyfile(BUNDLE, DIST / BUNDLE.name)
     print(f"{DIST}: ZIP {BUNDLE.stat().st_size} bytes, SHA-256 {digest}")
 

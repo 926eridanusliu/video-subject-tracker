@@ -9,6 +9,7 @@ website/dist/
 *.mov
 *.MOV
 *.webm
+!website/assets/cat_showcase.webm
 *.pt
 !model/editorial_v1.pt
 !model/editorial_v2_candidate.pt
