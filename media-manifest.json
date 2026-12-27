@@ -1,0 +1,45 @@
+{
+  "assets/demos/cat.webm": {
+    "sha256": "903d6b71dfb6024ae9e043d1dae7ed346b51c2eafb599a0ed4ff8081ae901cd6",
+    "parts": [
+      "cat.00.part",
+      "cat.01.part",
+      "cat.02.part"
+    ]
+  },
+  "assets/demos/cup.webm": {
+    "sha256": "07837bc17bf44c0087d489d2f20e6dcc4500278ba4ca92190d9c2189e547300e",
+    "parts": [
+      "cup.00.part"
+    ]
+  },
+  "assets/demos/cupcake.webm": {
+    "sha256": "535f498b05935e0073910e49c70fb1f3a6afaf820c9c27bc4439e69d1898a02f",
+    "parts": [
+      "cupcake.00.part"
+    ]
+  },
+  "assets/demos/moon.webm": {
+    "sha256": "004a7a510bd91372ca6ae9c202c63522029b9831820c9f328b58a20c7c82c7a9",
+    "parts": [
+      "moon.00.part"
+    ]
+  },
+  "assets/demos/pomelo.webm": {
+    "sha256": "4ace93c36632b88b68d6d1756022641507df7482ac26eec167ecb1f3bfa428df",
+    "parts": [
+      "pomelo.00.part"
+    ]
+  },
+  "assets/showcase.webm": {
+    "sha256": "5502666ec14449df84d6f16616d266a92a53c0eaf28bd8793e50610f0ac1773d",
+    "parts": [
+      "showcase.00.part",
+      "showcase.01.part",
+      "showcase.02.part",
+      "showcase.03.part",
+      "showcase.04.part",
+      "showcase.05.part"
+    ]
+  }
+}

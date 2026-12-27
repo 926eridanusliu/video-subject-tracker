@@ -1,0 +1,8 @@
+{
+  "name": "video-subject-tracker",
+  "compatibility_date": "2026-12-27",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash"
+  }
+}

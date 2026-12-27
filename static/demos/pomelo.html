@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>切开的柚子 · 视频主体跟随</title>
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../demo.css">
+<script defer src="../assets/demos/data.js"></script><script defer src="../corrections.js"></script><script defer src="../demo.js"></script></head>
+<body data-demo="pomelo">
+<header class="topbar wrap"><a class="brand" href="../"><span class="brand-mark"></span>视频主体跟随</a><nav><a href="../#examples">所有案例</a><a href="../#install">下载本机版</a></nav></header>
+<main class="wrap editor">
+  <a class="back-link" href="../#examples">← 返回案例</a>
+  <div class="editor-heading"><div><span class="eyebrow" id="case-desc"></span><h1>切开的柚子</h1></div><span class="real-source">v17 真实推理轨迹</span></div>
+  <div class="editor-grid">
+    <section class="video-card" aria-label="视频实时预览">
+      <div class="video-top"><span>实时预览</span><label class="guide-switch"><input type="checkbox" id="guides" checked> 显示追踪辅助线</label></div>
+      <div class="video-stage"><div class="video-surface" id="surface"><video id="clip" playsinline muted preload="metadata" poster="../assets/demos/pomelo_first.jpg" src="../assets/demos/pomelo.webm" aria-label="切开的柚子"></video><canvas id="overlay" aria-label="主体框与跟随文字：可拖动修正框或调整方向"></canvas></div><span class="stage-message" id="stage-message" role="status"></span></div>
+      <div class="video-controls"><button type="button" class="video-play" id="play" aria-label="播放">▶ 播放</button><input type="range" id="seek" min="0" max="1" value="0" step=".001" aria-label="视频播放位置"><output id="time">0:00 / 0:00</output></div>
+      <div id="keyframe-controls"></div>
+    </section>
+    <section class="editor-panel" aria-label="文字编辑">
+      <div class="panel-head"><h2>给主体添加文字</h2><button id="reset" class="text-button" type="button">恢复默认样式</button></div>
+      <div class="target-group"><label for="track-select">推荐主体</label><select id="track-select"></select><p class="target-status" id="target-status" role="status"></p></div>
+      <fieldset id="edit-fields"><legend class="sr-only">文字样式</legend>
+        <label class="control-label" for="label-text">文字内容</label><input type="text" id="label-text" maxlength="40" autocomplete="off" placeholder="输入你的文字">
+        <label class="control-label" for="font-size">字号 <output id="font-output">48 px</output></label><input type="range" id="font-size" min="16" max="96" step="2" value="48">
+        <div class="color-row"><label for="fg">文字颜色 <input type="color" id="fg" value="#ffffff"></label><label for="bg">背景颜色 <input type="color" id="bg" value="#163a87"></label></div>
+        <label class="control-label" for="opacity">背景不透明度 <output id="opacity-output">92%</output></label><input type="range" id="opacity" min="0" max="100" value="92">
+        <label class="check-row"><input type="checkbox" id="transparent"> 透明背景</label>
+        <label class="control-label" for="angle">文字方向 <output id="angle-output">270°</output></label><div class="angle-row"><div id="orbit" class="orbit" aria-hidden="true"><span></span><i id="orbit-dot"></i></div><div class="angle-slider"><input type="range" id="angle" min="0" max="359" value="270"><p>转动圆形控制器，或拖动视频上的黄色方向点。</p></div></div>
+      </fieldset>
+      <div class="editor-help"><p>修正框和文字均可即时预览；关键帧修正保存在当前浏览器，不会改动原模型。关闭辅助线即可观看成片效果。</p><a href="../#install">处理自己的视频、导出成片 →</a></div>
+    </section>
+  </div>
+  <p class="demo-credit" id="credit"></p>
+  <p class="demo-credit">为方便在线体验，部分视频已缩小，所有案例均无音轨；网页使用浏览器字体，文字排版可能与本机导出略有差异。本页不运行新的模型推理，也不上传你的文件。</p>
+  <nav class="other-items" aria-label="其他案例" id="other-items"></nav>
+</main></body></html>
