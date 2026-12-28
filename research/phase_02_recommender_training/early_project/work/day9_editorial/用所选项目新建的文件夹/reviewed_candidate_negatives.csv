@@ -1,0 +1,15 @@
+case_id,candidate_id,reviewed_label,label_source,review_status,train_eligible,reason
+5703372_4s,1,do_not_recommend,user_confirmed_current_candidate,approved,yes,Not selected for following text at this checkpoint
+5703372_4s,2,do_not_recommend,user_confirmed_current_candidate,approved,yes,Not selected for following text at this checkpoint
+5703372_4s,4,do_not_recommend,user_confirmed_current_candidate,approved,yes,Not selected for following text at this checkpoint
+5703372_4s,5,do_not_recommend,user_confirmed_current_candidate,approved,yes,Oversized candidate box covering cake context
+5703372_4s,6,do_not_recommend,user_confirmed_current_candidate,approved,yes,Not selected for following text at this checkpoint
+5703372_4s,7,do_not_recommend,user_confirmed_current_candidate,approved,yes,Not selected for following text at this checkpoint
+5703372_4s,8,do_not_recommend,user_confirmed_current_candidate,approved,yes,Not selected for following text at this checkpoint
+5703372_22s,1,do_not_recommend,user_confirmed_current_candidate,approved,yes,Not selected for following text at this checkpoint
+5703372_22s,2,do_not_recommend,user_confirmed_current_candidate,approved,yes,Not selected for following text at this checkpoint
+5703372_22s,4,do_not_recommend,user_confirmed_current_candidate,approved,yes,Oversized candidate box covering cake context
+5703372_22s,5,do_not_recommend,user_confirmed_current_candidate,approved,yes,Not selected for following text at this checkpoint
+5703372_22s,6,do_not_recommend,user_confirmed_current_candidate,approved,yes,Not selected for following text at this checkpoint
+6945213_2s,1,do_not_recommend,user_confirmed_current_candidate,approved,yes,Arm-interference candidate at this checkpoint
+6945213_8s,1,do_not_recommend,user_confirmed_current_candidate,approved,yes,Arm-interference candidate at this checkpoint

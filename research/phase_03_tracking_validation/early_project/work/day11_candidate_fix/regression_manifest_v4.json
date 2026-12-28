@@ -1,0 +1,64 @@
+{
+  "created_at_utc": "2026-12-18T09:28:48.707538+00:00",
+  "stage": "reviewed_video_regression",
+  "script_sha256": "38f3f05db36da36db673b8aa166a3a25ccddbf83acfab5639f238f2994b6a154",
+  "weight_sha256": "5cc9150bff7c14f4edf661bc48695f6e2a6ce0e6dbcb145d5dee3d4d0d48ba22",
+  "units": [
+    {
+      "unit": "v01",
+      "video": "<DOWNLOADS>/测试/13155353_2160_3840_60fps.mp4",
+      "video_sha256": "77fa321ba64449402cdd1851c53bc2f8ba9b3314a74e63c53b0fc6e81ab7f077",
+      "before": "<EARLY_PROJECT_ROOT>/work/day11_postreview_fix/second_pass/regression_v4/v01",
+      "after": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/after_v4/v01"
+    },
+    {
+      "unit": "v02",
+      "video": "<DOWNLOADS>/测试/14477316_2160_3840_30fps.mp4",
+      "video_sha256": "bb417142769da594b7835c93f64a9ad24f8c1fbd6d65edeff8b69b1e9a3c19f7",
+      "before": "<EARLY_PROJECT_ROOT>/work/day11_postreview_fix/second_pass/regression_v4/v02",
+      "after": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/after_v4/v02"
+    },
+    {
+      "unit": "v03",
+      "video": "<DOWNLOADS>/测试/15726488_1920_1080_25fps.mp4",
+      "video_sha256": "1522d4efde715c6f967cb3a68d3e59140aa036c6f11dc10814e8fd522d9917b5",
+      "before": "<EARLY_PROJECT_ROOT>/work/day11_postreview_fix/second_pass/regression_v4/v03",
+      "after": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/after_v4/v03"
+    },
+    {
+      "unit": "v04",
+      "video": "<DOWNLOADS>/测试/18971970-uhd_3840_2160_30fps.mp4",
+      "video_sha256": "56dc0b7120f9274a131eee3b1bfedecea962bb3d156ef3a6688648c43a7c4b5e",
+      "before": "<EARLY_PROJECT_ROOT>/work/day11_postreview_fix/second_pass/regression_v4/v04",
+      "after": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/after_v4/v04"
+    },
+    {
+      "unit": "v05",
+      "video": "<DOWNLOADS>/测试/2867912-uhd_3840_2160_25fps.mp4",
+      "video_sha256": "a212a803a611fd82723e15af73afd2f02609dc66ebaf3cee777503d79d850076",
+      "before": "<EARLY_PROJECT_ROOT>/work/day11_postreview_fix/second_pass/regression_v4/v05",
+      "after": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/after_v4/v05"
+    },
+    {
+      "unit": "12479390",
+      "video": "<DOWNLOADS>/12479390_3840_2160_25fps.mp4",
+      "video_sha256": "3205b3408b586ae6fd14f9d5e43af58948eaa2af25b1e70501b6c5de8e1d723d",
+      "before": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/before/12479390",
+      "after": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/after_v4/12479390"
+    },
+    {
+      "unit": "17159696",
+      "video": "<DOWNLOADS>/17159696_1920_1080_60fps.mp4",
+      "video_sha256": "8e0198a1065c1fceefb3c208919eb7caa6b9cd37ed9f3b575387488375959aee",
+      "before": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/before/17159696",
+      "after": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/after_v4/17159696"
+    },
+    {
+      "unit": "13736948",
+      "video": "<DOWNLOADS>/13736948_2160_3840_60fps.mp4",
+      "video_sha256": "ffc4ecc0ec68e04afc26a5f54064c08ce3aaa1ea7b797e1c39b11d161f35cbf2",
+      "before": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/before/13736948",
+      "after": "<EARLY_PROJECT_ROOT>/work/day11_candidate_fix/after_v4/13736948"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "v01": {
+    "checkpoints": 29,
+    "old_errors": 0,
+    "new_errors": 0,
+    "old_recommend_points": 27,
+    "new_recommend_points": 27,
+    "new_carry_points": 0,
+    "new_hidden_points": 1,
+    "new_retired_events": 0
+  },
+  "v02": {
+    "checkpoints": 17,
+    "old_errors": 0,
+    "new_errors": 0,
+    "old_recommend_points": 17,
+    "new_recommend_points": 17,
+    "new_carry_points": 0,
+    "new_hidden_points": 7,
+    "new_retired_events": 4
+  },
+  "v03": {
+    "checkpoints": 11,
+    "old_errors": 0,
+    "new_errors": 0,
+    "old_recommend_points": 11,
+    "new_recommend_points": 11,
+    "new_carry_points": 0,
+    "new_hidden_points": 0,
+    "new_retired_events": 0
+  },
+  "v04": {
+    "checkpoints": 70,
+    "old_errors": 0,
+    "new_errors": 0,
+    "old_recommend_points": 10,
+    "new_recommend_points": 48,
+    "new_carry_points": 8,
+    "new_hidden_points": 41,
+    "new_retired_events": 13
+  },
+  "v05": {
+    "checkpoints": 9,
+    "old_errors": 1,
+    "new_errors": 0,
+    "old_recommend_points": 7,
+    "new_recommend_points": 7,
+    "new_carry_points": 0,
+    "new_hidden_points": 5,
+    "new_retired_events": 1
+  }
+}

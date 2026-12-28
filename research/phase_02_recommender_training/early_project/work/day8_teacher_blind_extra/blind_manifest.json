@@ -1,0 +1,94 @@
+[
+  {
+    "case_id": "close_birds_2s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/EE05986E-C73A-4FEC-857A-D78A5E6063BF.MOV",
+    "observed_until_s": 2,
+    "frames": [
+      {
+        "second": 0,
+        "file": "close_birds_2s_t00.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 1,
+        "file": "close_birds_2s_t01.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 2,
+        "file": "close_birds_2s_t02.jpg",
+        "candidate_ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  },
+  {
+    "case_id": "small_animal_2s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/IMG_3668.MOV",
+    "observed_until_s": 2,
+    "frames": [
+      {
+        "second": 0,
+        "file": "small_animal_2s_t00.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 1,
+        "file": "small_animal_2s_t01.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 2,
+        "file": "small_animal_2s_t02.jpg",
+        "candidate_ids": [
+          "1"
+        ]
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  },
+  {
+    "case_id": "moon_2s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/IMG_2309.MOV",
+    "observed_until_s": 2,
+    "frames": [
+      {
+        "second": 0,
+        "file": "moon_2s_t00.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 1,
+        "file": "moon_2s_t01.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 2,
+        "file": "moon_2s_t02.jpg",
+        "candidate_ids": [
+          "1"
+        ]
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  }
+]

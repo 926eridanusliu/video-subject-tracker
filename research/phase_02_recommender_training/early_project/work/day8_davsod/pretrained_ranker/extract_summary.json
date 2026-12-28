@@ -1,0 +1,47 @@
+{
+  "splits": {
+    "select_0484": "test",
+    "select_0232": "test",
+    "select_0043": "test",
+    "select_0429": "tune",
+    "select_0521": "tune",
+    "select_0567": "tune",
+    "select_0316": "train",
+    "select_0600": "train",
+    "select_0345": "train",
+    "select_0064": "train",
+    "select_0301": "train",
+    "select_0171": "train",
+    "select_0273": "train",
+    "select_0186": "train",
+    "select_0549": "train",
+    "select_0199": "train",
+    "select_0578": "train",
+    "select_0142": "train",
+    "select_0557": "train",
+    "select_0056": "train"
+  },
+  "counts": {
+    "train": {
+      "frames": 110,
+      "gt_frames": 110,
+      "positive_frames": 87,
+      "candidates": 565,
+      "positive_candidates": 118
+    },
+    "tune": {
+      "frames": 39,
+      "gt_frames": 39,
+      "positive_frames": 37,
+      "candidates": 302,
+      "positive_candidates": 60
+    },
+    "test": {
+      "frames": 30,
+      "gt_frames": 30,
+      "positive_frames": 26,
+      "candidates": 108,
+      "positive_candidates": 36
+    }
+  }
+}

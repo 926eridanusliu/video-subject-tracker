@@ -1,0 +1,10 @@
+case_id,teacher_decision,teacher_ids,user_reference,audit_status,training_eligible,notes
+coffee_2s,recommend,1,coffee cup rather than table or plants,agrees,reviewed_positive,"#3 duplicates same cup; ensure box quality separately"
+falling_cup_2s,none,,short-lived cup shatters and fragments are not a stable subject,agrees,reviewed_none,"Only at observed 2s"
+falling_cup_3s,none,,fragments are not recommended,agrees,reviewed_none,"Only at observed 3s"
+animal_2s,recommend,1,cat is the sole subject,agrees,reviewed_positive,"Class names were hidden; source is the cat clip"
+street_6s,recommend,"6;3",crowded road scene has no definitive recommendation,out_of_scope,no,"User removed crowded road from v1; no definitive ground truth"
+street_8s,recommend,"7;2",crowded road scene has no definitive recommendation,out_of_scope,no,"Foreground woman #4 was only a potential option; no definitive ground truth"
+street_14s,recommend,"6;3",crowded road scene has no definitive recommendation,out_of_scope,no,"Foreground man #5 was only a potential option; no definitive ground truth"
+scene5_3s,none,,distant flock has no effective tracked subject,agrees,reviewed_none,"No candidate IDs in detector input"
+scene6_3s,none,,cloud timelapse has no effective tracked subject,agrees,reviewed_none,"No candidate IDs in detector input"

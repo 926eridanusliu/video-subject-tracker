@@ -1,0 +1,11 @@
+track_id,human_object,observed_until_s,recommend_text,reason
+V1_T001,coffee_cup,4,1,用户明确推荐画面主体咖啡杯；cup和bowl重叠框已合并
+V1_T002,dining_table,4,0,用户指定咖啡杯为拍摄主体；餐桌只是背景
+V1_T003,background_plants,4,0,用户指定咖啡杯为拍摄主体；植物是背景
+V2_T002,shards_false_person,3,0,杯子碎裂后检测器把碎片误称person；没有可追踪主体
+V3_T001,cat,8,1,用户明确推荐猫；检测类别在dog和person等之间跳变
+V4_T001,waiting_person_1,6,0,用户认为前七秒的候车行人无明确优先主体；仅训练此时段的否定判断
+V4_T002,waiting_person_2,6,0,用户认为前七秒的候车行人无明确优先主体；仅训练此时段的否定判断
+V5_T003,distant_bird,0,0,用户认为远景鸟群没有有效主体；代表性小框
+V4_T088,passing_woman,8,,用户确认第八秒#4是潜在推荐对象；轨迹未连上且推荐仅为可能；暂不训练
+V4_T143,passing_man,14,,用户确认第十四秒#5是潜在推荐对象；轨迹未连上且推荐仅为可能；暂不训练

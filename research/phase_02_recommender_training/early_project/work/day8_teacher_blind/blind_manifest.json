@@ -1,0 +1,291 @@
+[
+  {
+    "case_id": "coffee_2s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/A_cup_of_Kenyan_Coffee.webm",
+    "observed_until_s": 2,
+    "frames": [
+      {
+        "second": 0,
+        "file": "coffee_2s_t00.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 1,
+        "file": "coffee_2s_t01.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 2,
+        "file": "coffee_2s_t02.jpg",
+        "candidate_ids": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  },
+  {
+    "case_id": "falling_cup_2s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/Slow_motion_video_of_cup_falling_on_floor.webm",
+    "observed_until_s": 2,
+    "frames": [
+      {
+        "second": 0,
+        "file": "falling_cup_2s_t00.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 1,
+        "file": "falling_cup_2s_t01.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 2,
+        "file": "falling_cup_2s_t02.jpg",
+        "candidate_ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  },
+  {
+    "case_id": "falling_cup_3s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/Slow_motion_video_of_cup_falling_on_floor.webm",
+    "observed_until_s": 3,
+    "frames": [
+      {
+        "second": 1,
+        "file": "falling_cup_3s_t01.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 2,
+        "file": "falling_cup_3s_t02.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 3,
+        "file": "falling_cup_3s_t03.jpg",
+        "candidate_ids": [
+          "1"
+        ]
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  },
+  {
+    "case_id": "animal_2s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/Cat_Plays.webm",
+    "observed_until_s": 2,
+    "frames": [
+      {
+        "second": 0,
+        "file": "animal_2s_t00.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 1,
+        "file": "animal_2s_t01.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 2,
+        "file": "animal_2s_t02.jpg",
+        "candidate_ids": [
+          "1"
+        ]
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  },
+  {
+    "case_id": "street_6s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/People_waiting_to_cross_the_street.webm",
+    "observed_until_s": 6,
+    "frames": [
+      {
+        "second": 4,
+        "file": "street_6s_t04.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 5,
+        "file": "street_6s_t05.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 6,
+        "file": "street_6s_t06.jpg",
+        "candidate_ids": [
+          "1",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "11"
+        ]
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  },
+  {
+    "case_id": "street_8s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/People_waiting_to_cross_the_street.webm",
+    "observed_until_s": 8,
+    "frames": [
+      {
+        "second": 6,
+        "file": "street_8s_t06.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 7,
+        "file": "street_8s_t07.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 8,
+        "file": "street_8s_t08.jpg",
+        "candidate_ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ]
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  },
+  {
+    "case_id": "street_14s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/People_waiting_to_cross_the_street.webm",
+    "observed_until_s": 14,
+    "frames": [
+      {
+        "second": 12,
+        "file": "street_14s_t12.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 13,
+        "file": "street_14s_t13.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 14,
+        "file": "street_14s_t14.jpg",
+        "candidate_ids": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "9",
+          "10"
+        ]
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  },
+  {
+    "case_id": "scene5_3s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/Flying_Birds.webm",
+    "observed_until_s": 3,
+    "frames": [
+      {
+        "second": 1,
+        "file": "scene5_3s_t01.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 2,
+        "file": "scene5_3s_t02.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 3,
+        "file": "scene5_3s_t03.jpg",
+        "candidate_ids": []
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  },
+  {
+    "case_id": "scene6_3s",
+    "video_file": "<EARLY_PROJECT_ROOT>/work/Clouds_Time_Lapse.webm",
+    "observed_until_s": 3,
+    "frames": [
+      {
+        "second": 1,
+        "file": "scene6_3s_t01.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 2,
+        "file": "scene6_3s_t02.jpg",
+        "candidate_ids": []
+      },
+      {
+        "second": 3,
+        "file": "scene6_3s_t03.jpg",
+        "candidate_ids": []
+      }
+    ],
+    "recommendation_options": [
+      "numbered candidates",
+      "none",
+      "uncertain"
+    ]
+  }
+]

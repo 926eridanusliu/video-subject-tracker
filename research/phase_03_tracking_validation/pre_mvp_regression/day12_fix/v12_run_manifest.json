@@ -1,0 +1,30 @@
+{
+  "script_sha256": "e5d321aa8a604f30b5ce4674809b33f348e9a81ee658a46d9f531fe3561d0a18",
+  "model_sha256": "5cc9150bff7c14f4edf661bc48695f6e2a6ce0e6dbcb145d5dee3d4d0d48ba22",
+  "units": [
+    {
+      "video_id": "16755471",
+      "video_path": "<DOWNLOADS>/16755471_3840_2160_60fps.mp4",
+      "video_sha256": "dbcf74ff5546c293412d949b015ed9a6a0d8d0a9d569eedc4603e2389f4e4821",
+      "before_path": "<PROJECT_ROOT>/day12_fix/before/16755471",
+      "fps": 60.0,
+      "frame_count": 1140
+    },
+    {
+      "video_id": "17297123",
+      "video_path": "<DOWNLOADS>/17297123_1080_1920_30fps.mp4",
+      "video_sha256": "5e03df5f6cd9340a9cd1e2749fac00fc37fa6c750a2e2862788ca7d51826617d",
+      "before_path": "<PROJECT_ROOT>/day12_fix/before/17297123",
+      "fps": 30.0,
+      "frame_count": 622
+    },
+    {
+      "video_id": "17670279",
+      "video_path": "<DOWNLOADS>/17670279-hd_1080_1920_24fps.mp4",
+      "video_sha256": "efd89a5fdd49c222d0720b824a80df65f241b5f59fddacf8d2b2cea9d3a293a4",
+      "before_path": "<PROJECT_ROOT>/day12_fix/before/17670279",
+      "fps": 23.976023976023978,
+      "frame_count": 255
+    }
+  ]
+}

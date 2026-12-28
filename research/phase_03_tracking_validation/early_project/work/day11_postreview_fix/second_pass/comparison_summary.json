@@ -1,0 +1,72 @@
+{
+  "v01": {
+    "checkpoints": 29,
+    "v6_recommend_points": 27,
+    "v2_recommend_points": 27,
+    "v6_errors": 0,
+    "v2_errors": 0,
+    "v2_cautious_points": 0,
+    "v2_startup_rejection_points": 0,
+    "v2_carry_points": 0
+  },
+  "v02": {
+    "checkpoints": 17,
+    "v6_recommend_points": 17,
+    "v2_recommend_points": 17,
+    "v6_errors": 0,
+    "v2_errors": 0,
+    "v2_cautious_points": 0,
+    "v2_startup_rejection_points": 0,
+    "v2_carry_points": 0
+  },
+  "v03": {
+    "checkpoints": 11,
+    "v6_recommend_points": 11,
+    "v2_recommend_points": 11,
+    "v6_errors": 0,
+    "v2_errors": 0,
+    "v2_cautious_points": 0,
+    "v2_startup_rejection_points": 0,
+    "v2_carry_points": 0
+  },
+  "v04": {
+    "checkpoints": 70,
+    "v6_recommend_points": 48,
+    "v2_recommend_points": 7,
+    "v6_errors": 0,
+    "v2_errors": 0,
+    "v2_cautious_points": 60,
+    "v2_startup_rejection_points": 41,
+    "v2_carry_points": 0,
+    "segment_0_9": {
+      "checkpoints": 10,
+      "v6_recommend_points": 0,
+      "v2_recommend_points": 0
+    },
+    "segment_10_16": {
+      "checkpoints": 7,
+      "v6_recommend_points": 7,
+      "v2_recommend_points": 7
+    },
+    "segment_17_46": {
+      "checkpoints": 30,
+      "v6_recommend_points": 30,
+      "v2_recommend_points": 0
+    },
+    "segment_47_48": {
+      "checkpoints": 2,
+      "v6_recommend_points": 2,
+      "v2_recommend_points": 0
+    }
+  },
+  "v05": {
+    "checkpoints": 9,
+    "v6_recommend_points": 7,
+    "v2_recommend_points": 7,
+    "v6_errors": 0,
+    "v2_errors": 0,
+    "v2_cautious_points": 0,
+    "v2_startup_rejection_points": 0,
+    "v2_carry_points": 0
+  }
+}

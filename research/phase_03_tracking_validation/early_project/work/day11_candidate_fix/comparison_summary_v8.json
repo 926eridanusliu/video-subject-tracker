@@ -1,0 +1,181 @@
+{
+  "v01": {
+    "checkpoints": 29,
+    "before_decisions": {
+      "uncertain": 2,
+      "recommend": 27
+    },
+    "after_decisions": {
+      "uncertain": 1,
+      "recommend": 28
+    },
+    "changed_checkpoints": [
+      "17.000",
+      "22.005"
+    ],
+    "after_errors": [],
+    "segments": {}
+  },
+  "v02": {
+    "checkpoints": 17,
+    "before_decisions": {
+      "recommend": 17
+    },
+    "after_decisions": {
+      "recommend": 17
+    },
+    "changed_checkpoints": [],
+    "after_errors": [],
+    "segments": {}
+  },
+  "v03": {
+    "checkpoints": 11,
+    "before_decisions": {
+      "recommend": 11
+    },
+    "after_decisions": {
+      "recommend": 11
+    },
+    "changed_checkpoints": [],
+    "after_errors": [],
+    "segments": {}
+  },
+  "v04": {
+    "checkpoints": 70,
+    "before_decisions": {
+      "out_of_scope": 10,
+      "recommend": 7,
+      "none": 36,
+      "uncertain": 17
+    },
+    "after_decisions": {
+      "out_of_scope": 10,
+      "recommend": 7,
+      "none": 47,
+      "uncertain": 6
+    },
+    "changed_checkpoints": [
+      "54.988",
+      "57.991",
+      "59.993",
+      "61.995",
+      "62.996",
+      "63.997",
+      "64.998",
+      "65.999",
+      "67.000",
+      "68.001",
+      "68.468"
+    ],
+    "after_errors": [],
+    "segments": {
+      "0_9": {
+        "checkpoints": 10,
+        "before_recommend": 0,
+        "after_recommend": 0
+      },
+      "10_16": {
+        "checkpoints": 7,
+        "before_recommend": 7,
+        "after_recommend": 7
+      },
+      "17_46": {
+        "checkpoints": 30,
+        "before_recommend": 0,
+        "after_recommend": 0
+      },
+      "47_48": {
+        "checkpoints": 2,
+        "before_recommend": 0,
+        "after_recommend": 0
+      }
+    }
+  },
+  "v05": {
+    "checkpoints": 9,
+    "before_decisions": {
+      "recommend": 7,
+      "uncertain": 1,
+      "none": 1
+    },
+    "after_decisions": {
+      "recommend": 7,
+      "uncertain": 1,
+      "none": 1
+    },
+    "changed_checkpoints": [
+      "3.000"
+    ],
+    "after_errors": [],
+    "segments": {}
+  },
+  "12479390": {
+    "checkpoints": 10,
+    "before_decisions": {
+      "uncertain": 5,
+      "out_of_scope": 5
+    },
+    "after_decisions": {
+      "uncertain": 1,
+      "none": 4,
+      "recommend": 5
+    },
+    "changed_checkpoints": [
+      "1.000",
+      "2.000",
+      "3.000",
+      "4.000",
+      "5.000",
+      "6.000",
+      "7.000",
+      "8.000",
+      "8.120"
+    ],
+    "after_errors": [],
+    "segments": {}
+  },
+  "17159696": {
+    "checkpoints": 7,
+    "before_decisions": {
+      "recommend": 5,
+      "uncertain": 2
+    },
+    "after_decisions": {
+      "recommend": 6,
+      "uncertain": 1
+    },
+    "changed_checkpoints": [
+      "3.003",
+      "4.004"
+    ],
+    "after_errors": [],
+    "segments": {}
+  },
+  "13736948": {
+    "checkpoints": 11,
+    "before_decisions": {
+      "out_of_scope": 1,
+      "uncertain": 6,
+      "recommend": 1,
+      "none": 3
+    },
+    "after_decisions": {
+      "out_of_scope": 1,
+      "recommend": 10
+    },
+    "changed_checkpoints": [
+      "1.000",
+      "2.000",
+      "3.000",
+      "4.000",
+      "5.000",
+      "6.000",
+      "7.000",
+      "8.000",
+      "9.000",
+      "9.867"
+    ],
+    "after_errors": [],
+    "segments": {}
+  }
+}

@@ -1,0 +1,9 @@
+clip_id,video_file,source_url,start_s,end_s,decision,target_description,certainty,reason
+V1,A_cup_of_Kenyan_Coffee.webm,https://commons.wikimedia.org/wiki/File:A_cup_of_Kenyan_Coffee.webm,0,4.3,recommend,coffee_cup,confirmed,咖啡杯是拍摄主体对象
+V2,Slow_motion_video_of_cup_falling_on_floor.webm,https://commons.wikimedia.org/wiki/File:Slow_motion_video_of_cup_falling_on_floor.webm,0,8,do_not_recommend,cup_appears_briefly,confirmed,第一秒前可辨认杯子但随后碎裂；有效主体持续时间过短
+V3,Cat_Plays.webm,https://commons.wikimedia.org/wiki/File:Cat_Plays.webm,0,8.3,recommend,cat,confirmed,猫是画面主体
+V4,People_waiting_to_cross_the_street.webm,https://commons.wikimedia.org/wiki/File:People_waiting_to_cross_the_street.webm,0,7,do_not_recommend,waiting_people_ambiguous,confirmed,多人背对镜头且无法判断主体优先级
+V4,People_waiting_to_cross_the_street.webm,https://commons.wikimedia.org/wiki/File:People_waiting_to_cross_the_street.webm,7,10,potential_recommend,woman_passing_sideways,potential,一名女性侧身走过镜头；暂不作确定正例
+V4,People_waiting_to_cross_the_street.webm,https://commons.wikimedia.org/wiki/File:People_waiting_to_cross_the_street.webm,12,14,potential_recommend,man_passing_sideways,potential,一名男性侧身走过镜头；暂不作确定正例
+V5,Flying_Birds.webm,https://commons.wikimedia.org/wiki/File:Flying_Birds.webm,0,6.7,no_valid_target,,confirmed,画面中无法捕捉有效主体
+V6,Clouds_Time_Lapse.webm,https://commons.wikimedia.org/wiki/File:Clouds_Time_Lapse.webm,0,20,no_valid_target,,confirmed,画面中无法捕捉有效主体

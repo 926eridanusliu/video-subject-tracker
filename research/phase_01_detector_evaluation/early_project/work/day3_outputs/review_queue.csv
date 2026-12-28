@@ -1,0 +1,10 @@
+time_s,frame_index,reason,score,iou,image_file,decision
+1.201,36,low_score,0.438,0.852,review_036.jpg,
+1.401,42,low_score,0.418,0.765,review_042.jpg,
+1.602,48,low_score,0.281,0.820,review_048.jpg,
+1.802,54,low_score,0.416,0.698,review_054.jpg,
+2.402,72,low_score,0.455,0.680,review_072.jpg,
+2.603,78,low_score,0.432,0.734,review_078.jpg,
+2.803,84,low_score,0.320,0.575,review_084.jpg,
+3.003,90,low_score,0.455,0.799,review_090.jpg,
+3.804,114,selection_disagreement,0.536,0.858,review_114.jpg,

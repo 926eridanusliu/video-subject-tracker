@@ -1,0 +1,23 @@
+{
+  "videos_total": 13,
+  "videos_with_training_labels": 13,
+  "case_count": 20,
+  "label_rows": {
+    "recommend": 11,
+    "do_not_recommend": 16,
+    "unreviewed": 85,
+    "out_of_scope": 5,
+    "duplicate_of_1": 1,
+    "none": 3,
+    "invalid_candidate": 2
+  },
+  "trainable_label_rows": {
+    "recommend": 11,
+    "do_not_recommend": 16,
+    "out_of_scope": 5,
+    "none": 3,
+    "invalid_candidate": 1
+  },
+  "conflicts": [],
+  "split_policy": "one complete video per group; all available reviewed videos used for prototype fitting; no validation metric"
+}

@@ -1,0 +1,242 @@
+{
+  "visual": {
+    "train": {
+      "frames_with_gt": 110,
+      "frames_with_positive_detector_candidate": 87,
+      "top1_correct": 83,
+      "top1_accuracy_conditional": 0.954,
+      "per_sequence_correct_and_evaluable": {
+        "select_0056": [
+          13,
+          13
+        ],
+        "select_0064": [
+          11,
+          11
+        ],
+        "select_0142": [
+          4,
+          4
+        ],
+        "select_0171": [
+          3,
+          3
+        ],
+        "select_0199": [
+          8,
+          8
+        ],
+        "select_0273": [
+          7,
+          9
+        ],
+        "select_0301": [
+          5,
+          5
+        ],
+        "select_0316": [
+          3,
+          3
+        ],
+        "select_0345": [
+          9,
+          11
+        ],
+        "select_0549": [
+          11,
+          11
+        ],
+        "select_0557": [
+          4,
+          4
+        ],
+        "select_0578": [
+          5,
+          5
+        ]
+      }
+    },
+    "tune": {
+      "frames_with_gt": 39,
+      "frames_with_positive_detector_candidate": 37,
+      "top1_correct": 31,
+      "top1_accuracy_conditional": 0.8378,
+      "per_sequence_correct_and_evaluable": {
+        "select_0429": [
+          12,
+          15
+        ],
+        "select_0521": [
+          9,
+          10
+        ],
+        "select_0567": [
+          10,
+          12
+        ]
+      }
+    },
+    "test": {
+      "frames_with_gt": 30,
+      "frames_with_positive_detector_candidate": 26,
+      "top1_correct": 15,
+      "top1_accuracy_conditional": 0.5769,
+      "per_sequence_correct_and_evaluable": {
+        "select_0043": [
+          11,
+          11
+        ],
+        "select_0232": [
+          3,
+          10
+        ],
+        "select_0484": [
+          1,
+          5
+        ]
+      }
+    },
+    "best_epoch_by_tune_bce": 74,
+    "tune_bce": 0.2487
+  },
+  "geometry_only": {
+    "train": {
+      "frames_with_gt": 110,
+      "frames_with_positive_detector_candidate": 87,
+      "top1_correct": 25,
+      "top1_accuracy_conditional": 0.2874,
+      "per_sequence_correct_and_evaluable": {
+        "select_0056": [
+          0,
+          13
+        ],
+        "select_0064": [
+          9,
+          11
+        ],
+        "select_0142": [
+          0,
+          4
+        ],
+        "select_0171": [
+          0,
+          3
+        ],
+        "select_0199": [
+          4,
+          8
+        ],
+        "select_0273": [
+          1,
+          9
+        ],
+        "select_0301": [
+          5,
+          5
+        ],
+        "select_0316": [
+          0,
+          3
+        ],
+        "select_0345": [
+          0,
+          11
+        ],
+        "select_0549": [
+          0,
+          11
+        ],
+        "select_0557": [
+          2,
+          4
+        ],
+        "select_0578": [
+          4,
+          5
+        ]
+      }
+    },
+    "tune": {
+      "frames_with_gt": 39,
+      "frames_with_positive_detector_candidate": 37,
+      "top1_correct": 8,
+      "top1_accuracy_conditional": 0.2162,
+      "per_sequence_correct_and_evaluable": {
+        "select_0429": [
+          7,
+          15
+        ],
+        "select_0521": [
+          0,
+          10
+        ],
+        "select_0567": [
+          1,
+          12
+        ]
+      }
+    },
+    "test": {
+      "frames_with_gt": 30,
+      "frames_with_positive_detector_candidate": 26,
+      "top1_correct": 15,
+      "top1_accuracy_conditional": 0.5769,
+      "per_sequence_correct_and_evaluable": {
+        "select_0043": [
+          11,
+          11
+        ],
+        "select_0232": [
+          3,
+          10
+        ],
+        "select_0484": [
+          1,
+          5
+        ]
+      }
+    },
+    "best_epoch_by_tune_bce": 100,
+    "tune_bce": 0.6126
+  },
+  "detector_confidence": {
+    "train": {
+      "top1_correct": 64,
+      "evaluable": 87,
+      "top1_accuracy_conditional": 0.7356
+    },
+    "tune": {
+      "top1_correct": 31,
+      "evaluable": 37,
+      "top1_accuracy_conditional": 0.8378
+    },
+    "test": {
+      "top1_correct": 12,
+      "evaluable": 26,
+      "top1_accuracy_conditional": 0.4615
+    }
+  },
+  "split_sequences": {
+    "select_0484": "test",
+    "select_0232": "test",
+    "select_0043": "test",
+    "select_0429": "tune",
+    "select_0521": "tune",
+    "select_0567": "tune",
+    "select_0316": "train",
+    "select_0600": "train",
+    "select_0345": "train",
+    "select_0064": "train",
+    "select_0301": "train",
+    "select_0171": "train",
+    "select_0273": "train",
+    "select_0186": "train",
+    "select_0549": "train",
+    "select_0199": "train",
+    "select_0578": "train",
+    "select_0142": "train",
+    "select_0557": "train",
+    "select_0056": "train"
+  },
+  "note": "GT creates saliency labels only; no motion or editorial preference yet. Top-1 accuracy is conditional on a positive detector candidate."
+}

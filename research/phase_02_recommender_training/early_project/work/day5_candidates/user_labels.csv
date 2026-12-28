@@ -1,0 +1,4 @@
+video_id,video_file,candidate_id,class_name,observed_start_s,observed_end_s,is_primary_subject,recommend_text,motion_label,user_reason,label_source
+1,basketball_sample.mp4,basketball_person_1,person,0,11,1,1,,作为画面中唯一的主体，应当添加。,user_2026-12-12
+3,IMG_3668.MOV,mouse_1,mouse,0,10,1,1,,这是画面中唯一的主体；镜头始终追逐它拍摄。,user_2026-12-12
+4,IMG_2309.MOV,moon_1,moon,0,3,1,1,static,月亮是夜空中唯一明显的静止主体。,user_2026-12-12

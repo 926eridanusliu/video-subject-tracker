@@ -1,0 +1,10 @@
+time_s,frame_index,reason,identity_decision,box_decision,original_model_score,original_iou,proposed_box,review_note
+1.201,36,low_score,same_person_user_confirmed,retain_model_proposal,0.438,0.852,,user confirmed identity; box remains a model proposal
+1.401,42,low_score,same_person_user_confirmed,retain_model_proposal,0.418,0.765,,user confirmed identity; box remains a model proposal
+1.602,48,low_score,same_person_user_confirmed,retain_model_proposal,0.281,0.820,,user confirmed identity; box remains a model proposal
+1.802,54,low_score,same_person_user_confirmed,retain_model_proposal,0.416,0.698,,user confirmed identity; box remains a model proposal
+2.402,72,low_score,same_person_user_confirmed,retain_model_proposal,0.455,0.680,,user confirmed identity; box remains a model proposal
+2.603,78,low_score,same_person_user_confirmed,retain_model_proposal,0.432,0.734,,user confirmed identity; box remains a model proposal
+2.803,84,low_score,same_person_user_confirmed,retain_model_proposal,0.320,0.575,,user confirmed identity; box remains a model proposal
+3.003,90,low_score,same_person_user_confirmed,retain_model_proposal,0.455,0.799,,user confirmed identity; box remains a model proposal
+3.804,114,selection_disagreement,same_person_user_confirmed,user_approved_assistant_fix,0.536,0.858,"(548.0, 164.0, 742.0, 580.0)",user confirmed proposed blue box is acceptable

@@ -1,0 +1,30 @@
+{
+  "created_at_utc": "2026-12-18T08:48:54.774944+00:00",
+  "base_regression_manifest_sha256": "9c8a646d4cc0d736418ff3aa430428b273cf63a240c3f372ff2a0b806f6b1dad",
+  "first_pass_hash_index_sha256": "500c068edc8beb05a558eb34b38bd5a12269f43b1791281073e411b574e02cb9",
+  "prior_script_sha256": "cd239b042c1d25259dea3565910cd72ac3158622ec54b9ca0899f30de1bf9f3f",
+  "new_script_sha256": "9f326ae9565006b0b2819282d9282b6cd72ef92aa968a2c781d77699629673d1",
+  "model_sha256": "5cc9150bff7c14f4edf661bc48695f6e2a6ce0e6dbcb145d5dee3d4d0d48ba22",
+  "inputs": {
+    "v01": {
+      "path": "<DOWNLOADS>/测试/13155353_2160_3840_60fps.mp4",
+      "sha256": "77fa321ba64449402cdd1851c53bc2f8ba9b3314a74e63c53b0fc6e81ab7f077"
+    },
+    "v02": {
+      "path": "<DOWNLOADS>/测试/14477316_2160_3840_30fps.mp4",
+      "sha256": "bb417142769da594b7835c93f64a9ad24f8c1fbd6d65edeff8b69b1e9a3c19f7"
+    },
+    "v03": {
+      "path": "<DOWNLOADS>/测试/15726488_1920_1080_25fps.mp4",
+      "sha256": "1522d4efde715c6f967cb3a68d3e59140aa036c6f11dc10814e8fd522d9917b5"
+    },
+    "v04": {
+      "path": "<DOWNLOADS>/测试/18971970-uhd_3840_2160_30fps.mp4",
+      "sha256": "56dc0b7120f9274a131eee3b1bfedecea962bb3d156ef3a6688648c43a7c4b5e"
+    },
+    "v05": {
+      "path": "<DOWNLOADS>/测试/2867912-uhd_3840_2160_25fps.mp4",
+      "sha256": "a212a803a611fd82723e15af73afd2f02609dc66ebaf3cee777503d79d850076"
+    }
+  }
+}

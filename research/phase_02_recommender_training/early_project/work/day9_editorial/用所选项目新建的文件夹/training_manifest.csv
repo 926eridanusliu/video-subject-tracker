@@ -1,0 +1,124 @@
+video_id,case_id,observed_until_s,candidate_id,label,label_source,review_status,train_eligible,exclude_reason,split_group
+4439948,4439948_1s,1,1,recommend,user_reviewed_teacher_advice,approved,yes,,4439948
+4439948,4439948_4s,4,1,recommend,user_reviewed_teacher_advice_corrected,approved,yes,,4439948
+5703372,5703372_22s,22,1,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_22s,22,2,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_22s,22,3,recommend,user_reviewed_teacher_advice,approved,yes,,5703372
+5703372,5703372_22s,22,4,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_22s,22,5,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_22s,22,6,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_4s,4,1,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_4s,4,2,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_4s,4,3,recommend,user_reviewed_teacher_advice,approved,yes,,5703372
+5703372,5703372_4s,4,4,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_4s,4,5,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_4s,4,6,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_4s,4,7,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+5703372,5703372_4s,4,8,do_not_recommend,user_confirmed_current_candidate,approved,yes,,5703372
+6945213,6945213_2s,2,1,do_not_recommend,user_confirmed_current_candidate,approved,yes,,6945213
+6945213,6945213_2s,2,2,recommend,user_reviewed_teacher_advice,approved,yes,,6945213
+6945213,6945213_8s,8,1,do_not_recommend,user_confirmed_current_candidate,approved,yes,,6945213
+6945213,6945213_8s,8,2,recommend,user_reviewed_teacher_advice_corrected,approved,yes,,6945213
+7703997,7703997_2s,2,1,recommend,user_reviewed_teacher_advice,approved,yes,,7703997
+7703997,7703997_8s,8,1,recommend,user_reviewed_teacher_advice,approved,yes,,7703997
+cat,animal_2s,2,1,recommend,user_confirmed,approved,yes,,cat
+close_birds,close_birds_2s,2,1,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,close_birds
+close_birds,close_birds_2s,2,2,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,close_birds
+close_birds,close_birds_2s,2,3,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,close_birds
+close_birds,close_birds_2s,2,4,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,close_birds
+close_birds,close_birds_2s,2,5,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,close_birds
+close_birds,close_birds_2s,2,6,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,close_birds
+close_birds,close_birds_2s,2,,out_of_scope,user_scope_change,approved,yes,case branch only; excluded from candidate ranking,close_birds
+coffee,coffee_2s,2,1,recommend,user_confirmed,approved,yes,,coffee
+coffee,coffee_2s,2,2,do_not_recommend,user_confirmed,approved,yes,,coffee
+coffee,coffee_2s,2,3,duplicate_of_1,user_confirmed,approved,no,Same cup as candidate 1,coffee
+coffee,coffee_2s,2,4,do_not_recommend,user_confirmed,approved,yes,,coffee
+falling_cup,falling_cup_2s,2,1,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,falling_cup
+falling_cup,falling_cup_2s,2,2,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,falling_cup
+falling_cup,falling_cup_2s,2,3,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,falling_cup
+falling_cup,falling_cup_2s,2,4,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,falling_cup
+falling_cup,falling_cup_2s,2,5,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,falling_cup
+falling_cup,falling_cup_2s,2,6,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,falling_cup
+falling_cup,falling_cup_2s,2,,none,user_confirmed,approved,yes,,falling_cup
+falling_cup,falling_cup_3s,3,1,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,falling_cup
+falling_cup,falling_cup_3s,3,,none,user_confirmed,approved,yes,,falling_cup
+moon,moon_2s,2,1,recommend,user_confirmed,approved,yes,,moon
+distant_birds,scene5_3s,3,,out_of_scope,user_scope_change,approved,yes,case branch only; excluded from candidate ranking,distant_birds
+clouds,scene6_3s,3,,none,user_confirmed,approved,yes,,clouds
+small_animal,small_animal_2s,2,1,invalid_candidate,user_confirmed,approved,no,Mouse is the subject but the detector box misses it,small_animal
+small_animal,small_animal_2s,2,,invalid_candidate,user_confirmed,approved,yes,case branch only; candidate box unusable,small_animal
+street,street_14s,14,1,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,2,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,3,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,4,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,5,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,6,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,7,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,8,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,9,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,10,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,11,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,12,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,13,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,14,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,15,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,16,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,17,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,18,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,19,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,20,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,21,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,22,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,23,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,24,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,25,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_14s,14,,out_of_scope,user_scope_change,approved,yes,case branch only; excluded from candidate ranking,street
+street,street_6s,6,1,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,2,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,3,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,4,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,5,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,6,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,7,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,8,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,9,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,10,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,11,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,12,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,13,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,14,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,15,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,16,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,17,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,18,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,19,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,20,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,21,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,22,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,23,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,24,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,25,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,26,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,27,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_6s,6,,out_of_scope,user_scope_change,approved,yes,case branch only; excluded from candidate ranking,street
+street,street_8s,8,1,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,2,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,3,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,4,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,5,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,6,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,7,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,8,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,9,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,10,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,11,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,12,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,13,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,14,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,15,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,16,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,17,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,18,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,19,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,20,unreviewed,no_individual_review,unreviewed,no,candidate not individually reviewed,street
+street,street_8s,8,,out_of_scope,user_scope_change,approved,yes,case branch only; excluded from candidate ranking,street

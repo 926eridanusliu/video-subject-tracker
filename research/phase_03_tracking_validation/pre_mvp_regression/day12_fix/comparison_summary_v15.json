@@ -1,0 +1,190 @@
+{
+  "16755471": {
+    "checkpoints": 20,
+    "before_decisions": {
+      "uncertain": 5,
+      "invalid_candidate": 2,
+      "recommend": 13
+    },
+    "after_decisions": {
+      "uncertain": 8,
+      "invalid_candidate": 2,
+      "recommend": 10
+    },
+    "changed_checkpoints": [
+      "17.000",
+      "18.000",
+      "18.983"
+    ],
+    "after_errors": []
+  },
+  "v01": {
+    "checkpoints": 29,
+    "before_decisions": {
+      "uncertain": 1,
+      "recommend": 28
+    },
+    "after_decisions": {
+      "uncertain": 1,
+      "recommend": 28
+    },
+    "changed_checkpoints": [
+      "12.996"
+    ],
+    "after_errors": []
+  },
+  "12479390": {
+    "checkpoints": 10,
+    "before_decisions": {
+      "uncertain": 1,
+      "none": 4,
+      "recommend": 5
+    },
+    "after_decisions": {
+      "uncertain": 1,
+      "none": 4,
+      "recommend": 5
+    },
+    "changed_checkpoints": [],
+    "after_errors": []
+  },
+  "13736948": {
+    "checkpoints": 11,
+    "before_decisions": {
+      "out_of_scope": 1,
+      "recommend": 10
+    },
+    "after_decisions": {
+      "out_of_scope": 1,
+      "recommend": 10
+    },
+    "changed_checkpoints": [],
+    "after_errors": []
+  },
+  "17159696": {
+    "checkpoints": 7,
+    "before_decisions": {
+      "recommend": 6,
+      "uncertain": 1
+    },
+    "after_decisions": {
+      "recommend": 6,
+      "uncertain": 1
+    },
+    "changed_checkpoints": [],
+    "after_errors": []
+  },
+  "17297123": {
+    "checkpoints": 22,
+    "before_decisions": {
+      "out_of_scope": 3,
+      "recommend": 19
+    },
+    "after_decisions": {
+      "recommend": 22
+    },
+    "changed_checkpoints": [
+      "0.000",
+      "1.000",
+      "2.000",
+      "3.000",
+      "4.000",
+      "5.000",
+      "6.000",
+      "7.000",
+      "8.000",
+      "9.000",
+      "10.000",
+      "11.000",
+      "12.000",
+      "13.000",
+      "14.000",
+      "15.000",
+      "16.000",
+      "17.000",
+      "18.000",
+      "19.000",
+      "20.000",
+      "20.700"
+    ],
+    "after_errors": []
+  },
+  "17670279": {
+    "checkpoints": 12,
+    "before_decisions": {
+      "out_of_scope": 2,
+      "recommend": 10
+    },
+    "after_decisions": {
+      "recommend": 12
+    },
+    "changed_checkpoints": [
+      "0.000",
+      "1.001",
+      "2.002",
+      "3.003",
+      "4.004",
+      "5.005",
+      "6.006",
+      "8.008",
+      "9.009",
+      "10.010",
+      "10.594"
+    ],
+    "after_errors": []
+  },
+  "v02": {
+    "checkpoints": 17,
+    "before_decisions": {
+      "recommend": 17
+    },
+    "after_decisions": {
+      "recommend": 17
+    },
+    "changed_checkpoints": [],
+    "after_errors": []
+  },
+  "v03": {
+    "checkpoints": 11,
+    "before_decisions": {
+      "recommend": 11
+    },
+    "after_decisions": {
+      "recommend": 11
+    },
+    "changed_checkpoints": [],
+    "after_errors": []
+  },
+  "v04": {
+    "checkpoints": 70,
+    "before_decisions": {
+      "out_of_scope": 10,
+      "recommend": 7,
+      "none": 47,
+      "uncertain": 6
+    },
+    "after_decisions": {
+      "out_of_scope": 10,
+      "recommend": 7,
+      "none": 47,
+      "uncertain": 6
+    },
+    "changed_checkpoints": [],
+    "after_errors": []
+  },
+  "v05": {
+    "checkpoints": 9,
+    "before_decisions": {
+      "recommend": 7,
+      "uncertain": 1,
+      "none": 1
+    },
+    "after_decisions": {
+      "recommend": 7,
+      "uncertain": 1,
+      "none": 1
+    },
+    "changed_checkpoints": [],
+    "after_errors": []
+  }
+}

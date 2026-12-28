@@ -1,0 +1,9 @@
+video_id,time_s,candidate_in_frame,is_primary_subject,recommend_text,human_class,user_reason
+1,0,1,1,1,person,画面唯一主体
+2,2,1,1,1,bird,四只较大的海鸥之一
+2,2,2,1,1,bird,四只较大的海鸥之一
+2,2,3,1,1,bird,四只较大的海鸥之一
+2,2,4,1,1,bird,四只较大的海鸥之一
+2,2,5,0,0,bird,远景太小不推荐
+2,2,6,0,0,bird,远景太小不推荐
+3,7,1,1,1,mouse,画面唯一主体且镜头跟拍；模型误识别为狗

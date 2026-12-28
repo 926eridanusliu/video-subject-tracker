@@ -1,0 +1,9 @@
+case_id,video_id,observed_until_s,decision,candidate_id,label_source,review_status
+4439948_1s,4439948,1,recommend,1,user_reviewed_teacher_advice,approved
+4439948_4s,4439948,4,recommend,1,user_reviewed_teacher_advice_corrected,approved
+5703372_4s,5703372,4,recommend,3,user_reviewed_teacher_advice,approved
+5703372_22s,5703372,22,recommend,3,user_reviewed_teacher_advice,approved
+6945213_2s,6945213,2,recommend,2,user_reviewed_teacher_advice,approved
+6945213_8s,6945213,8,recommend,2,user_reviewed_teacher_advice_corrected,approved
+7703997_2s,7703997,2,recommend,1,user_reviewed_teacher_advice,approved
+7703997_8s,7703997,8,recommend,1,user_reviewed_teacher_advice,approved

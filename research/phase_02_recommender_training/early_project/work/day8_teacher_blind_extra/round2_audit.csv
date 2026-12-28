@@ -1,0 +1,4 @@
+case_id,teacher_decision,teacher_ids,user_reference,audit_status,v1_training_eligible,notes
+close_birds_2s,recommend,"2;1",four large near birds can be suggested; #5 and #6 and hand not recommended,out_of_scope,no,"Teacher picks 2 of 4 eligible large birds; >5 visible birds exceeds v1 scope"
+small_animal_2s,none,,mouse is sole subject and should be recommended,detector_failure,no,"Teacher identifies animal but detector proposal #1 misses it; do not convert none to an editorial negative"
+moon_2s,recommend,1,moon is sole subject and should be recommended,agrees,reviewed_positive,"Static subject can be recommended"

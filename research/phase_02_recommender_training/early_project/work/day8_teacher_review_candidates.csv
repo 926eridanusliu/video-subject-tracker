@@ -1,0 +1,16 @@
+case_id,observed_until_s,candidate_id,reviewed_label,label_source,teacher_relation,train_eligible,reason
+coffee_2s,2,1,recommend,user_confirmed,agrees,yes,Prominent cup
+coffee_2s,2,2,do_not_recommend,user_confirmed,agrees,yes,Background table
+coffee_2s,2,3,duplicate_of_1,user_confirmed,recognized_duplicate,no,Same cup as candidate 1
+coffee_2s,2,4,do_not_recommend,user_confirmed,agrees,yes,Background plant
+falling_cup_2s,2,,none,user_confirmed,agrees,yes,After shattering there is no sustained subject
+falling_cup_3s,3,,none,user_confirmed,agrees,yes,Fragments remain unsuitable
+animal_2s,2,1,recommend,user_confirmed,agrees,yes,Single cat subject
+moon_2s,2,1,recommend,user_confirmed,agrees,yes,Static moon is a valid follow subject
+scene6_3s,3,,none,user_confirmed,agrees,yes,No trackable target in cloud timelapse
+small_animal_2s,2,1,invalid_candidate,user_confirmed,detector_failure,no,Mouse is the subject but the detector box misses it
+street_6s,6,,unresolved,user_scope_change,out_of_scope,no,Crowded road removed from first version
+street_8s,8,,unresolved,user_scope_change,out_of_scope,no,Crowded road removed from first version
+street_14s,14,,unresolved,user_scope_change,out_of_scope,no,Crowded road removed from first version
+close_birds_2s,2,,unresolved,user_scope_change,out_of_scope,no,More than five visible birds in frame
+scene5_3s,3,,unresolved,user_scope_change,out_of_scope,no,Many distant birds in frame

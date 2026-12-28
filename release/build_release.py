@@ -12,14 +12,21 @@ OUT = ROOT / "release" / "dist"
 ARCHIVE = OUT / "video-subject-tracker-local-v17.zip"
 PREFIX = "video-subject-tracker-local-v17/"
 FILES = [
-    "server.py", "render.py", "recommend_video_v17.py",
-    "day6_visual_features.py", "day8_pretrained_ranker.py",
-    "day9_editorial_train.py", "day9_editorial_online.py",
-    "requirements.txt", "model/editorial_v1.pt",
+    "server.py", "requirements.txt", "models/editorial_v1.pt",
+    "app/__init__.py", "app/backend/__init__.py", "app/backend/server.py",
+    "src/__init__.py", "src/pipelines/__init__.py", "src/pipelines/baseline.py",
+    "src/recommendation/__init__.py", "src/recommendation/visual_features.py",
+    "src/recommendation/ranker.py", "src/recommendation/editorial_model.py",
+    "src/recommendation/online_decision.py", "src/tracking/__init__.py",
+    "src/tracking/keyframes.py", "src/rendering/__init__.py",
+    "src/rendering/text_overlay.py",
     "release/README_FOR_VISITORS.md", "release/start-mac.command",
     "release/start-windows.bat", "release/run-server.bat",
 ]
-FILES += [str(path.relative_to(ROOT)) for path in sorted((ROOT / "static").iterdir()) if path.is_file()]
+FILES += [
+    str(path.relative_to(ROOT)) for path in sorted((ROOT / "app/frontend").iterdir())
+    if path.is_file() and path.name != "demos.json"
+]
 NAMES = {
     "release/README_FOR_VISITORS.md": "README.md",
     "release/start-mac.command": "start-mac.command",
@@ -38,7 +45,7 @@ def digest(path: Path) -> str:
 
 
 def main() -> None:
-    if digest(ROOT / "model/editorial_v1.pt") != EXPECTED_MODEL_SHA:
+    if digest(ROOT / "models/editorial_v1.pt") != EXPECTED_MODEL_SHA:
         raise RuntimeError("Editorial model SHA-256 mismatch")
     OUT.mkdir(parents=True, exist_ok=True)
     with ZipFile(ARCHIVE, "w", compression=ZIP_DEFLATED, compresslevel=9) as bundle:

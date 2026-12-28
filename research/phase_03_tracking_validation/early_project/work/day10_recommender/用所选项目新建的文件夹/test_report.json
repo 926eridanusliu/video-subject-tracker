@@ -1,0 +1,48 @@
+{
+  "videos": {
+    "5380467": {
+      "checkpoints": 14,
+      "candidate_rows": 13,
+      "read_or_inference_errors": 0,
+      "max_online_recommendations": 1,
+      "zero_recommendation_checkpoints": 3,
+      "comparison_mismatches": []
+    },
+    "8487054": {
+      "checkpoints": 12,
+      "candidate_rows": 70,
+      "read_or_inference_errors": 0,
+      "max_online_recommendations": 4,
+      "zero_recommendation_checkpoints": 0,
+      "comparison_mismatches": []
+    },
+    "7889638": {
+      "checkpoints": 19,
+      "candidate_rows": 46,
+      "read_or_inference_errors": 0,
+      "max_online_recommendations": 2,
+      "zero_recommendation_checkpoints": 2,
+      "comparison_mismatches": []
+    }
+  },
+  "all_45_decisions_match_reviewed_v4": true,
+  "unchanged_model_sha256": "5cc9150bff7c14f4edf661bc48695f6e2a6ce0e6dbcb145d5dee3d4d0d48ba22",
+  "unchanged_first_pass_sha256": "1839bf0476d6aedb766794d8618a2e1e32db16d88c91f3726ade9c97bede7d53",
+  "paper_5s": {
+    "decision": "recommend",
+    "model_decision": "uncertain",
+    "online_recommended_candidate_ids": "1",
+    "online_track_ids": "T001",
+    "candidate_count": "1",
+    "error": ""
+  },
+  "paper_last": {
+    "decision": "uncertain",
+    "online_track_ids": "",
+    "near_black_source_frame": "True",
+    "tracking_lost_ids_since_previous_checkpoint": "T001:black_frame",
+    "is_video_end": "True"
+  },
+  "paper_until_5s_matches_full_prefix_on_decisions_candidates_and_ids": true,
+  "paper_until_5s_track_box_note": "TrackerMIL boxes differed by a few pixels between independent runs; within-run stable ID and decisions agree."
+}

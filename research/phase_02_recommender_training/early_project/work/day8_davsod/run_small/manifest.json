@@ -1,0 +1,27 @@
+{
+  "task": "DAVSOD visual saliency warm-up; not editorial recommendation",
+  "data_root": "work/day8_davsod/data",
+  "train_sequences": [
+    "select_0043",
+    "select_0056",
+    "select_0064",
+    "select_0186",
+    "select_0316",
+    "select_0578"
+  ],
+  "val_sequences": [
+    "select_0557"
+  ],
+  "sampled_train_frames": 254,
+  "sampled_val_frames": 16,
+  "best_val_pixel_iou": 0.0,
+  "args": {
+    "stride": 2,
+    "epochs": 4,
+    "seed": 17,
+    "width": 256,
+    "height": 144,
+    "batch_size": 8
+  },
+  "sample_pairs_sha256": "52616f013063e3b2041e630c7c540b6689e90eb3cdabc44d164d41f16906db1c"
+}

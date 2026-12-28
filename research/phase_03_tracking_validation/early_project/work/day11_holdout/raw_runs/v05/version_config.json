@@ -1,0 +1,35 @@
+{
+  "created_at_utc": "2026-12-18T02:54:49.717683+00:00",
+  "source_video": "<DOWNLOADS>/测试/2867912-uhd_3840_2160_25fps.mp4",
+  "source_sha256": "a212a803a611fd82723e15af73afd2f02609dc66ebaf3cee777503d79d850076",
+  "source_fps": 25.0,
+  "source_frame_count": 199,
+  "processed_through_frame": 198,
+  "processed_through_s": 7.92,
+  "interval_s": 1.0,
+  "model_path": "<EARLY_PROJECT_ROOT>/work/day9_editorial/用所选项目新建的文件夹/editorial_v1.pt",
+  "editorial_v1_sha256": "5cc9150bff7c14f4edf661bc48695f6e2a6ce0e6dbcb145d5dee3d4d0d48ba22",
+  "entry_script_sha256": "fb6c08cde06932232d67917ab65d26920ad459cb6c8ba5e58746a4c877133370",
+  "rules": {
+    "frame_max_side": 960,
+    "detector_score_min": 0.25,
+    "candidate_cap": 8,
+    "duplicate_iou": 0.8,
+    "frame_area_max": 0.6,
+    "online_match_iou_min": 0.05,
+    "max_independent_recommendations": 5,
+    "near_black_fraction_min": 0.99,
+    "tracker": "OpenCV TrackerMIL",
+    "purple_component_experimental": true
+  },
+  "torch": "2.15.0",
+  "opencv": "5.1.0",
+  "score_note": "All detector, proposal, branch and editorial scores are uncalibrated; color_component proposal_score=0.25 is a feature placeholder.",
+  "known_limits": [
+    "Purple color-component proposals are experimental and designed on reviewed development videos.",
+    "The current editorial model does not select the separate grape proposals in the reviewed purple-cabbage video.",
+    "MIL tracks can drift or remain active without a reliable candidate match; unmatched tracks are not online recommendations.",
+    "Current-frame branch decisions can differ from online continuity decisions.",
+    "No v2 training or weight update occurs in this entry point."
+  ]
+}

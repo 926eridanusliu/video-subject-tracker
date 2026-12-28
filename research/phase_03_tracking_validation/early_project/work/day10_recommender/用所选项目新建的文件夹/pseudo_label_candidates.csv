@@ -1,0 +1,6 @@
+video_id,item,candidate_type,why_not_auto_train,auto_train
+5380467,T001 at 2-12s except 4/10s,possible_recommend,Model-created trajectory; only 4s and 10s explicitly reviewed; drift risk,no
+8487054,T001/T002 at unreviewed seconds,possible_recommend,Track continuity is model-derived; no independent labels at each second,no
+8487054,T003/T004 after 6s,possible_recommend,T004 to #6 at 10s has weak IoU and possible identity error,no
+7889638,new grape proposals at 0/3/7/16s,review_queue,Independent boxes exist but editorial_v1 gives very low scores; no user recommendation label,no
+all videos,unselected candidate boxes,possible_negative,Unselected is not an explicit human negative; duplicates and detector errors possible,no

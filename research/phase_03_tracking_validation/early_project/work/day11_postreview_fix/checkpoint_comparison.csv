@@ -1,0 +1,137 @@
+video_id,time_s,frame_index,review_status,reviewed_candidate_ids_or_preference,review_note,old_decision,old_candidate_ids,old_track_ids,old_active_ids,old_error,new_decision,new_candidate_ids,new_track_ids,new_carry_ids,new_hidden_ids,new_retired_ids,new_active_ids,new_error,old_candidate_count,new_candidate_count
+v01,0.000,0,reviewed,,missed moving subject; candidate/decision needs inspection,uncertain,,,,,uncertain,,,,,,,,3,3
+v01,1.001,60,reviewed,1,reviewed subject,recommend,1;2,T001;T002,T001;T002,,recommend,1,T001,,,,T001,,2,2
+v01,2.002,120,reviewed,1,reviewed subject,recommend,1;2,T001;T003,T001;T002;T003,,recommend,1,T001,,,,T001,,2,2
+v01,3.003,180,reviewed,1,reviewed subject,recommend,1;2,T001;T002,T001;T002;T003,,recommend,1,T001,,,,T001,,2,2
+v01,4.004,240,reviewed,1,reviewed subject,recommend,1;2;3;4;5,T001;T003;T002;T004;T005,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,5,5
+v01,5.005,300,reviewed,1,reviewed subject,recommend,1;2,T001;T002,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,2,2
+v01,6.006,360,reviewed,2,reviewed subject,recommend,1;2,T002;T001,T001;T002;T003;T004;T005,,recommend,2,T001,,,,T001,,2,2
+v01,7.007,420,reviewed,1,reviewed subject,recommend,1;2,T001;T002,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,3,3
+v01,8.008,480,unreviewed,,not explicitly reviewed,recommend,1,T004,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,1,1
+v01,8.992,539,unreviewed,,not explicitly reviewed,recommend,1,T003,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,1,1
+v01,9.993,599,reviewed,1,reviewed subject,recommend,1;2;3,T003;T005;T001,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,3,3
+v01,10.994,659,reviewed,1,reviewed subject,recommend,1;2,T003;T001,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,3,3
+v01,11.995,719,unreviewed,,not explicitly reviewed,recommend,1,T003,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,1,1
+v01,12.996,779,reviewed,1,reviewed subject,recommend,1;3,T003;T001,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,3,3
+v01,13.997,839,reviewed,1,reviewed subject,recommend,1;2,T002;T001,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,2,2
+v01,14.998,899,reviewed,1,reviewed subject,recommend,1;2,T003;T001,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,2,2
+v01,15.999,959,reviewed,,green box accepted,recommend,2,T002,T001;T002;T003;T004;T005,,recommend,2,T001,,,,T001,,2,2
+v01,17.000,1019,reviewed,,missed moving subject; candidate/decision needs inspection,none,,,T001;T002;T003;T004;T005,,uncertain,,,,T001,,T001,,0,0
+v01,18.001,1079,reviewed,,green box accepted; new left subject #2 also suitable,recommend,1,T005,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,5,5
+v01,19.002,1139,reviewed,1,left moving subject also suitable,recommend,2,T003,T001;T002;T003;T004;T005,,recommend,2,T001,,,,T001,,2,2
+v01,20.003,1199,reviewed,1,left moving subject also suitable,recommend,2,T003,T001;T002;T003;T004;T005,,recommend,2,T001,,,,T001,,3,3
+v01,21.004,1259,unreviewed,,not explicitly reviewed,recommend,1,T003,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,3,3
+v01,22.005,1319,reviewed,1,reviewed subject,recommend,2;4,T003;T004,T001;T002;T003;T004;T005,,recommend,2,T001,,,,T001,,5,5
+v01,23.006,1379,unreviewed,,not explicitly reviewed,recommend,1,T003,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,1,1
+v01,24.007,1439,unreviewed,,not explicitly reviewed,recommend,1,T003,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,2,2
+v01,25.008,1499,unreviewed,,not explicitly reviewed,recommend,1,T003,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,1,1
+v01,25.993,1558,reviewed,1,reviewed subject,recommend,1;2,T003;T005,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,2,2
+v01,26.994,1618,reviewed,1,reviewed subject,recommend,1;2,T005;T003,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,2,2
+v01,27.010,1619,unreviewed,,not explicitly reviewed,recommend,1,T005,T001;T002;T003;T004;T005,,recommend,1,T001,,,,T001,,1,1
+v02,0.000,0,reviewed,1;2;3,three separate cats,recommend,1,T001,T001,,recommend,1,T001,,,,T001,,3,3
+v02,1.000,30,unreviewed,,not explicitly reviewed,recommend,1,T001,T001,,recommend,1,T001,,,,T001,,3,3
+v02,2.000,60,reviewed,,candidate #2 merges two rear cats; split proposal needed,recommend,1,T001,T001,,recommend,1,T001,,,,T001,,2,2
+v02,3.000,90,unreviewed,,not explicitly reviewed,recommend,2;3;5,T002;T001;T003,T001;T002;T003,,recommend,3;7,T001;T002,,,T003:duplicate_subject,T001;T002,,7,7
+v02,4.000,120,reviewed,1;2;3;4;5,five separate cats,recommend,1;3;5,T001;T002;T003,T001;T002;T003,,recommend,1;3,T001;T002,,,,T001;T002,,5,5
+v02,5.000,150,unreviewed,,not explicitly reviewed,recommend,1;3;5,T001;T002;T003,T001;T002;T003,,recommend,1;3,T001;T002,,,,T001;T002,,5,5
+v02,6.000,180,unreviewed,,not explicitly reviewed,recommend,1;3;4,T002;T001;T004,T001;T002;T003;T004,,recommend,3;1;4,T001;T002;T004,,,,T001;T002;T004,,4,4
+v02,7.000,210,reviewed,1;2,remove duplicate #4,recommend,1;2;4,T001;T002;T004,T001;T002;T003;T004,,recommend,2;1,T002;T004,,T001,,T001;T002;T004,,4,4
+v02,8.000,240,unreviewed,,not explicitly reviewed,recommend,1;2;3;4,T004;T001;T002;T003,T001;T002;T003;T004,,recommend,3;2;5,T002;T004;T005,,T001,,T001;T002;T004;T005,,5,5
+v02,9.000,270,unreviewed,,not explicitly reviewed,recommend,2;3;4;5,T004;T002;T003;T001,T001;T002;T003;T004,,recommend,5;3;4,T001;T002;T004,,,T005:duplicate_subject,T001;T002;T004,,5,5
+v02,10.000,300,reviewed,1;2;3;4;5,five separate cats,recommend,2;3;4;5,T002;T004;T001;T003,T001;T002;T003;T004,,recommend,4;2,T001;T002,,,T004:duplicate_subject,T001;T002,,5,5
+v02,11.000,330,reviewed,,foreground cat only tail visible; preserve identity until exit,recommend,2;3;4;5,T002;T004;T003;T001,T001;T002;T003;T004,,recommend,5;2,T001;T002,,,,T001;T002,,5,5
+v02,12.000,360,reviewed,,foreground cat only tail visible; preserve identity until exit,recommend,2;3;4,T004;T002;T003,T001;T002;T003;T004,,recommend,3;4,T002;T006,,T001,,T001;T002;T006,,4,4
+v02,13.000,390,unreviewed,,not explicitly reviewed,recommend,2;3;4;5,T002;T004;T003;T001,T001;T002;T003;T004,,recommend,2,T002,,T001,T006:duplicate_subject,T001;T002,,5,5
+v02,14.000,420,unreviewed,,not explicitly reviewed,recommend,2;3;4,T002;T004;T003,T001;T002;T003;T004,,recommend,2,T002,,T001,,T001;T002,,4,4
+v02,15.000,450,reviewed,1;2;3;4,four separate cats; last frame duplicate #5,recommend,2;3;4,T004;T002;T003,T001;T002;T003;T004,,recommend,3,T002,,T001,,T001;T002,,5,5
+v02,15.567,467,reviewed,1;2;3;4,four separate cats; last frame duplicate #5,recommend,2;3;4;5,T004;T002;T003;T001,T001;T002;T003;T004,,recommend,3,T002,,T001,,T001;T002,,6,6
+v03,0.000,0,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T002;T003,T001;T002;T003,,recommend,3;1;2,T001;T002;T003,,,,T001;T002;T003,,3,3
+v03,1.000,25,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T003;T002,T001;T002;T003,,recommend,2;1;3,T001;T002;T003,,,,T001;T002;T003,,3,3
+v03,2.000,50,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T003;T002,T001;T002;T003,,recommend,2;1;3,T001;T002;T003,,,,T001;T002;T003,,3,3
+v03,3.000,75,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T002;T003,T001;T002;T003,,recommend,3;1;2,T001;T002;T003,,,,T001;T002;T003,,3,3
+v03,4.000,100,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T003;T002,T001;T002;T003,,recommend,2;1;3,T001;T002;T003,,,,T001;T002;T003,,3,3
+v03,5.000,125,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T002;T003,T001;T002;T003,,recommend,3;1;2,T001;T002;T003,,,,T001;T002;T003,,3,3
+v03,6.000,150,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T003;T002,T001;T002;T003,,recommend,2;1;3,T001;T002;T003,,,,T001;T002;T003,,3,3
+v03,7.000,175,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T003;T002,T001;T002;T003,,recommend,2;1;3,T001;T002;T003,,,,T001;T002;T003,,3,3
+v03,8.000,200,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T003;T002,T001;T002;T003,,recommend,2;1;3,T001;T002;T003,,,,T001;T002;T003,,3,3
+v03,9.000,225,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T003;T002,T001;T002;T003,,recommend,2;1;3,T001;T002;T003,,,,T001;T002;T003,,3,3
+v03,9.080,227,reviewed,,four flower heads suitable; upper middle lacks candidate,recommend,1;2;3,T001;T003;T002,T001;T002;T003,,recommend,2;1;3,T001;T002;T003,,,,T001;T002;T003,,3,3
+v04,0.000,0,reviewed,,distant boats do not merit recommendation,out_of_scope,,,,,out_of_scope,,,,,,,,8,8
+v04,1.001,30,reviewed,,distant boats do not merit recommendation,out_of_scope,,,,,out_of_scope,,,,,,,,8,8
+v04,2.002,60,reviewed,,distant boats do not merit recommendation,out_of_scope,,,,,out_of_scope,,,,,,,,8,8
+v04,3.003,90,reviewed,,distant boats do not merit recommendation,out_of_scope,,,,,out_of_scope,,,,,,,,8,8
+v04,4.004,120,reviewed,,distant boats do not merit recommendation,out_of_scope,,,,,out_of_scope,,,,,,,,8,8
+v04,5.005,150,reviewed,,distant boats do not merit recommendation,out_of_scope,,,,,out_of_scope,,,,,,,,7,7
+v04,6.006,180,reviewed,,distant boats do not merit recommendation,out_of_scope,,,,,out_of_scope,,,,,,,,7,7
+v04,7.007,210,reviewed,,distant boats do not merit recommendation,out_of_scope,,,,,out_of_scope,,,,,,,,7,7
+v04,8.008,240,reviewed,,distant boats do not merit recommendation,out_of_scope,,,,,out_of_scope,,,,,,,,4,4
+v04,9.009,270,reviewed,,distant boats do not merit recommendation,out_of_scope,,,,,out_of_scope,,,,,,,,4,4
+v04,10.010,300,reviewed,,prominent main boat should remain recommended,recommend,1;2,T001;T002,T001;T002,,recommend,1;2,T001;T002,,,,T001;T002,,2,2
+v04,11.011,330,reviewed,,prominent main boat should remain recommended,recommend,1;2,T001;T003,T001;T002;T003,,recommend,1;2,T001;T003,,T002,,T001;T002;T003,,2,2
+v04,12.012,360,reviewed,,prominent main boat should remain recommended,recommend,1;2;3,T001;T004;T003,T001;T002;T003;T004,,recommend,1;3;2,T001;T003;T004,,T002,,T001;T002;T003;T004,,3,3
+v04,13.013,390,reviewed,,prominent main boat should remain recommended,recommend,1;2,T001;T004,T001;T002;T003;T004,,recommend,1;2,T001;T004,T003,T002,,T001;T002;T003;T004,,2,2
+v04,14.014,420,reviewed,,prominent main boat should remain recommended,recommend,1;2;5,T001;T004;T003,T001;T002;T003;T004,,recommend,1;5,T001;T003,,T002;T004,,T001;T002;T003;T004,,6,6
+v04,15.015,450,reviewed,,prominent main boat should remain recommended,recommend,1;5,T001;T003,T001;T002;T003;T004,,recommend,1;5,T001;T003,,T002;T004,,T001;T002;T003;T004,,6,6
+v04,16.016,480,reviewed,,prominent main boat should remain recommended,recommend,1,T005,T001;T002;T003;T004;T005,,recommend,1;3;2,T001;T005;T006,T003,T004,T002:unmatched,T001;T003;T004;T005;T006,,4,4
+v04,16.984,509,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1;2,T006;T007,T005,T001;T003;T004,,T001;T003;T004;T005;T006;T007,,2,2
+v04,17.985,539,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,2,T006,T007,T001;T003;T004;T005,,T001;T003;T004;T005;T006;T007,,2,2
+v04,18.986,569,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,2,T006,,T001;T003;T005;T007,T004:unmatched,T001;T003;T005;T006;T007,,2,2
+v04,19.987,599,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,2,T006,,T001;T003;T005;T007,,T001;T003;T005;T006;T007,,2,2
+v04,20.988,629,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T006,,T001;T005;T007,T003:unmatched,T001;T005;T006;T007,,3,3
+v04,21.989,659,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,2;3;1,T006;T008;T009,,T007,T001:unmatched;T005:unmatched,T006;T007;T008;T009,,3,3
+v04,22.990,689,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1;2,T008;T009,,T006,T007:unmatched,T006;T008;T009,,2,2
+v04,23.991,719,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T009,T008,T006,,T006;T008;T009,,1,1
+v04,24.992,749,reviewed,,no recommendation; 24.99 reef box is false,recommend,3,T003,T001;T002;T003;T004;T005,,recommend,1;2,T008;T009,,T006,,T006;T008;T009,,3,3
+v04,25.993,779,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,2;1,T008;T009,,T006,,T006;T008;T009,,3,3
+v04,26.994,809,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1;2,T008;T009,,T006,,T006;T008;T009,,2,2
+v04,27.995,839,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,2;1;3,T008;T009;T010,,,T006:unmatched,T008;T009;T010,,3,3
+v04,28.996,869,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,3;2;1,T008;T009;T010,,,,T008;T009;T010,,3,3
+v04,29.997,899,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1;3;2,T008;T009;T010,,,,T008;T009;T010,,3,3
+v04,30.998,929,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,2;1,T008;T009,,T010,,T008;T009;T010,,2,2
+v04,31.999,959,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,2;1;3,T008;T009;T010,,,,T008;T009;T010,,3,3
+v04,33.000,989,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1;2;3,T008;T009;T010,,,,T008;T009;T010,,4,4
+v04,34.001,1019,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1;2;3,T008;T009;T011,,T010,,T008;T009;T010;T011,,3,3
+v04,35.002,1049,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,2;1,T008;T011,,T009;T010,,T008;T009;T010;T011,,2,2
+v04,36.003,1079,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1;2,T008;T011,,T009;T010,,T008;T009;T010;T011,,2,2
+v04,37.004,1109,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,2;1,T008;T011,,T009;T010,,T008;T009;T010;T011,,3,3
+v04,38.005,1139,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T011,T008,T009;T010,,T008;T009;T010;T011,,1,1
+v04,39.006,1169,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T011,,T008;T009,T010:unmatched,T008;T009;T011,,1,1
+v04,40.007,1199,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T011,,T008,T009:unmatched,T008;T011,,1,1
+v04,41.008,1229,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T011,,T008,,T008;T011,,1,1
+v04,42.009,1259,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T011,,T008,,T008;T011,,1,1
+v04,43.010,1289,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T011,,,T008:unmatched,T011,,1,1
+v04,44.011,1319,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T011,,,,T011,,1,1
+v04,45.012,1349,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T011,,,,T011,,2,2
+v04,46.013,1379,reviewed,,no recommendation; 24.99 reef box is false,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T011,,,,T011,,2,2
+v04,47.014,1409,reviewed,,small edge boat does not merit recommendation,recommend,1,T005,T001;T002;T003;T004;T005,,recommend,1;2,T011;T012,,,,T011;T012,,2,2
+v04,48.015,1439,reviewed,,small edge boat does not merit recommendation,recommend,1,T005,T001;T002;T003;T004;T005,,recommend,1,T011,T012,,,T011;T012,,1,1
+v04,49.016,1469,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T012,,T011,,T011;T012,,1,1
+v04,50.017,1499,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T012,,T011,,T011;T012,,1,1
+v04,50.984,1528,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T012,,T011,,T011;T012,,1,1
+v04,51.985,1558,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T012,,T011,,T011;T012,,1,1
+v04,52.986,1588,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T012,,T011,,T011;T012,,1,1
+v04,53.987,1618,unreviewed,,not explicitly reviewed,out_of_scope,,,T001;T002;T003;T004;T005,,uncertain,,,,T012,T011:unmatched,T012,,0,0
+v04,54.988,1648,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,uncertain,,,,T012,,T012,,0,0
+v04,55.989,1678,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T013,,T012,,T012;T013,,1,1
+v04,56.990,1708,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T013,,T012,,T012;T013,,1,1
+v04,57.991,1738,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,recommend,1,T013,,T012,,T012;T013,,1,1
+v04,58.992,1768,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,recommend,,,T013,,T012:unmatched,T013,,0,0
+v04,59.993,1798,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,uncertain,,,,T013,,T013,,0,0
+v04,60.994,1828,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,uncertain,,,,T013,,T013,,0,0
+v04,61.995,1858,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,uncertain,,,,T013,,T013,,0,0
+v04,62.996,1888,unreviewed,,not explicitly reviewed,out_of_scope,,,T001;T002;T003;T004;T005,,uncertain,,,,T013,,T013,,0,0
+v04,63.997,1918,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,uncertain,,,,,T013:unmatched,,,0,0
+v04,64.998,1948,unreviewed,,not explicitly reviewed,out_of_scope,,,T001;T002;T003;T004;T005,,uncertain,,,,,,,,0,0
+v04,65.999,1978,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,uncertain,,,,,,,,0,0
+v04,67.000,2008,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,uncertain,,,,,,,,0,0
+v04,68.001,2038,unreviewed,,not explicitly reviewed,uncertain,,,T001;T002;T003;T004;T005,,uncertain,,,,,,,,0,0
+v04,68.468,2052,unreviewed,,not explicitly reviewed,out_of_scope,,,T001;T002;T003;T004;T005,,uncertain,,,,,,,,0,0
+v05,0.000,0,reviewed,1;2;3,#4 is local duplicate of #3,recommend,1;2;3;4,T001;T002;T003;T004,T001;T002;T003;T004,,recommend,1;3;2,T001;T002;T003,,,,T001;T002;T003,,4,4
+v05,1.000,25,reviewed,1;2;3,#4 is local duplicate of #3,recommend,1;2;3;4;5,T001;T002;T003;T005;T004,T001;T002;T003;T004;T005,,recommend,1;3;2;4,T001;T002;T003;T004,,,,T001;T002;T003;T004,,5,5
+v05,2.000,50,reviewed,1;2;3,#4 is local duplicate of #3,recommend,1;2;4;5;6,T001;T003;T005;T002;T004,T001;T002;T003;T004;T005,,recommend,1;2;3;8,T001;T002;T003;T004,,,,T001;T002;T003;T004,,8,8
+v05,3.000,75,reviewed,1;5,two subjects,recommend,1;2;3;5,T001;T004;T005;T003,T001;T002;T003;T004;T005,,recommend,1;3;5,T001;T004;T005,,T002;T003,,T001;T002;T003;T004;T005,,5,5
+v05,4.000,100,reviewed,1,main surfer,recommend,1;2,T001;T005,T001;T002;T003;T004;T005,,recommend,1;2,T001;T004,,T002;T003;T005,,T001;T002;T003;T004;T005,,2,2
+v05,5.000,125,reviewed,1,main surfer,recommend,1,T001,T001;T002;T003;T004;T005,,recommend,1,T001,,T002;T003;T004;T005,,T001;T002;T003;T004;T005,,1,1
+v05,6.000,150,reviewed,2,"#1 and #2 are alternate accurate boxes; show one, prefer complete #2",recommend,1;2,T005;T001,T001;T002;T003;T004;T005,,recommend,2,T001,,T002;T003;T005,T004:duplicate_subject,T001;T002;T003;T005,,2,2
+v05,7.000,175,reviewed,,"fully occluded; hide box, preserve internal identity",uncertain,,,T001;T002;T003;T004;T005,,uncertain,,,,T001;T002;T003;T005,,T001;T002;T003;T005,,0,0
+v05,7.920,198,reviewed,,7.920 s all-black readable end frame; zero recommendation,uncertain,,,,IndexError: list index out of range,none,,,,,,,,,0

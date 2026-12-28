@@ -1,0 +1,14 @@
+video_id,frame_index,time_s,old_model_decision,old_model_ids,old_online_ids,new_model_decision,new_model_ids,new_online_decision,new_online_ids,new_track_ids,old_error,new_error,comparison_image
+5380467,0,0.000,uncertain,,,uncertain,,uncertain,,,,,comparisons/5380467_f000000_old_new.jpg
+5380467,96,4.000,uncertain,,1,uncertain,,recommend,1,5380467_T01,,,comparisons/5380467_f000096_old_new.jpg
+5380467,120,5.000,uncertain,,,uncertain,,recommend,1,5380467_T01,"error: OpenCV(5.1.0) /Users/runner/work/opencv-python/opencv-python/opencv/modules/video/src/tracking/tracker_mil.cpp:80: error: (-215:Assertion failed) !posSamples.empty() in function 'init'
+",,comparisons/5380467_f000120_old_new.jpg
+5380467,240,10.000,invalid_candidate,,1,invalid_candidate,,recommend,1,5380467_T01,,,comparisons/5380467_f000240_old_new.jpg
+5380467,311,12.958,uncertain,,,uncertain,,uncertain,,,,,comparisons/5380467_f000311_old_new.jpg
+8487054,0,0.000,recommend,1;2,1;2,recommend,1;2,recommend,1;2,8487054_T01;8487054_T02,,,comparisons/8487054_f000000_old_new.jpg
+8487054,150,6.000,recommend,1;2;5;7,2;1;5;7,recommend,1;2;5;7,recommend,2;1;5;7,8487054_T01;8487054_T02;8487054_T03;8487054_T04,,,comparisons/8487054_f000150_old_new.jpg
+8487054,250,10.000,recommend,2;3,3;2;5;6,recommend,2;3,recommend,3;2;5;6,8487054_T01;8487054_T02;8487054_T03;8487054_T04,,,comparisons/8487054_f000250_old_new.jpg
+7889638,0,0.000,uncertain,,,uncertain,,uncertain,,,,,comparisons/7889638_f000000_old_new.jpg
+7889638,75,3.000,recommend,2,2,recommend,1,recommend,1,7889638_T01,,,comparisons/7889638_f000075_old_new.jpg
+7889638,175,7.000,recommend,1;2,2;1,recommend,1;2,recommend,2;1,7889638_T01;7889638_T02,,,comparisons/7889638_f000175_old_new.jpg
+7889638,400,16.000,recommend,1,1,recommend,1,recommend,1,7889638_T01;7889638_T02,,,comparisons/7889638_f000400_old_new.jpg

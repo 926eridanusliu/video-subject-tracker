@@ -1,0 +1,16 @@
+{
+  "frames": 250,
+  "labeled_frames": 250,
+  "fps": 30.0,
+  "width": 608,
+  "height": 1080,
+  "has_audio": false,
+  "angle_degrees": 0,
+  "style": {
+    "font_size": 56,
+    "text_color": "#163A87",
+    "background_color": "#F0E722",
+    "background_opacity": 90,
+    "legacy_outline": false
+  }
+}

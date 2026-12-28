@@ -1,0 +1,13 @@
+case_id,teacher_decision,teacher_ids,reviewed_interpretation,audit_status,v1_training_use,reason
+coffee_2s,recommend,1,recommend cup #1,agree,human_label_only,"Duplicate #3 handled; user confirmed cup"
+falling_cup_2s,none,,none,agree,human_label_only,"No stable target after shattering"
+falling_cup_3s,invalid_candidate,,none,wrong_branch,no,"An interesting breaking event does not imply a surviving object suitable for follow text"
+animal_2s,recommend,1,recommend cat #1,agree,human_label_only,"Single subject; teacher had no detector class name"
+street_6s,recommend,"1;3;4;5;6;7;8;9;11",unresolved,out_of_scope,no,"Crowded road removed from first version; no single ground truth"
+street_8s,recommend,"1;2;3;4;5;6;7;8;9",unresolved,out_of_scope,no,"Crowded road removed from first version; no single ground truth"
+street_14s,recommend,"1;2;3;4;5;6;7;9;10",unresolved,out_of_scope,no,"Crowded road removed from first version; no single ground truth"
+scene5_3s,invalid_candidate,,unresolved,out_of_scope,no,"Many dispersed birds beyond v1 scope; zero candidate does not itself mean invalid candidate"
+scene6_3s,invalid_candidate,,none,hallucination_and_wrong_branch,no,"Frames show clouds not a bird flock; no trackable object"
+close_birds_2s,recommend,"1;2;3;4",four large birds potentially recommend,out_of_scope,no,"More than five visible birds; matches earlier user choices but remains stress case"
+small_animal_2s,invalid_candidate,,mouse suitable but candidate #1 unusable,agree_hard_case,human_label_only,"Detection/candidate failure; not an editorial negative"
+moon_2s,recommend,1,recommend moon #1,agree,human_label_only,"Single clear static subject"

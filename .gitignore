@@ -11,6 +11,16 @@ website/dist/
 *.webm
 !website/assets/cat_showcase.webm
 *.pt
-!model/editorial_v1.pt
-!model/editorial_v2_candidate.pt
-!model/editorial_v3_candidate.pt
+!models/editorial_v1.pt
+!models/editorial_v2_candidate.pt
+!models/editorial_v3_candidate.pt
+
+# Local presentation work-in-progress and original media stay off GitHub.
+website/review/
+*.onnx
+*.pth
+*.pkl
+*.zip
+*.jpeg
+*.JPG
+*.PNG

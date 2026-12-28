@@ -1,0 +1,32 @@
+{
+  "created_at_utc": "2026-12-18T09:11:26.475278+00:00",
+  "stage": "before_candidate_change",
+  "script_sha256": "9f326ae9565006b0b2819282d9282b6cd72ef92aa968a2c781d77699629673d1",
+  "model_sha256": "5cc9150bff7c14f4edf661bc48695f6e2a6ce0e6dbcb145d5dee3d4d0d48ba22",
+  "videos": [
+    {
+      "video_id": "12479390",
+      "path": "<DOWNLOADS>/12479390_3840_2160_25fps.mp4",
+      "sha256": "3205b3408b586ae6fd14f9d5e43af58948eaa2af25b1e70501b6c5de8e1d723d",
+      "fps": 25.0,
+      "frames": 204,
+      "duration_s": 8.16
+    },
+    {
+      "video_id": "17159696",
+      "path": "<DOWNLOADS>/17159696_1920_1080_60fps.mp4",
+      "sha256": "8e0198a1065c1fceefb3c208919eb7caa6b9cd37ed9f3b575387488375959aee",
+      "fps": 59.94005994005994,
+      "frames": 360,
+      "duration_s": 6.006
+    },
+    {
+      "video_id": "13736948",
+      "path": "<DOWNLOADS>/13736948_2160_3840_60fps.mp4",
+      "sha256": "ffc4ecc0ec68e04afc26a5f54064c08ce3aaa1ea7b797e1c39b11d161f35cbf2",
+      "fps": 60.0,
+      "frames": 593,
+      "duration_s": 9.883333333333333
+    }
+  ]
+}

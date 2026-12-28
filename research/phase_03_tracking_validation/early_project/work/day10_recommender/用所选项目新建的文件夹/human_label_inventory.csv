@@ -1,0 +1,59 @@
+video_id,case_or_time,candidate_or_track,label,source,review_status,future_training_use,reason
+4439948,4439948_1s,1,recommend,user_reviewed_teacher_advice,approved_prior_manifest,yes,
+4439948,4439948_4s,1,recommend,user_reviewed_teacher_advice_corrected,approved_prior_manifest,yes,
+5703372,5703372_22s,1,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_22s,2,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_22s,3,recommend,user_reviewed_teacher_advice,approved_prior_manifest,yes,
+5703372,5703372_22s,4,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_22s,5,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_22s,6,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_4s,1,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_4s,2,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_4s,3,recommend,user_reviewed_teacher_advice,approved_prior_manifest,yes,
+5703372,5703372_4s,4,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_4s,5,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_4s,6,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_4s,7,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+5703372,5703372_4s,8,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+6945213,6945213_2s,1,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+6945213,6945213_2s,2,recommend,user_reviewed_teacher_advice,approved_prior_manifest,yes,
+6945213,6945213_8s,1,do_not_recommend,user_confirmed_current_candidate,approved_prior_manifest,yes,
+6945213,6945213_8s,2,recommend,user_reviewed_teacher_advice_corrected,approved_prior_manifest,yes,
+7703997,7703997_2s,1,recommend,user_reviewed_teacher_advice,approved_prior_manifest,yes,
+7703997,7703997_8s,1,recommend,user_reviewed_teacher_advice,approved_prior_manifest,yes,
+cat,animal_2s,1,recommend,user_confirmed,approved_prior_manifest,yes,
+close_birds,close_birds_2s,,out_of_scope,user_scope_change,approved_prior_manifest,yes,case branch only; excluded from candidate ranking
+coffee,coffee_2s,1,recommend,user_confirmed,approved_prior_manifest,yes,
+coffee,coffee_2s,2,do_not_recommend,user_confirmed,approved_prior_manifest,yes,
+coffee,coffee_2s,3,duplicate_of_1,user_confirmed,approved_prior_manifest,no,Same cup as candidate 1
+coffee,coffee_2s,4,do_not_recommend,user_confirmed,approved_prior_manifest,yes,
+falling_cup,falling_cup_2s,,none,user_confirmed,approved_prior_manifest,yes,
+falling_cup,falling_cup_3s,,none,user_confirmed,approved_prior_manifest,yes,
+moon,moon_2s,1,recommend,user_confirmed,approved_prior_manifest,yes,
+distant_birds,scene5_3s,,out_of_scope,user_scope_change,approved_prior_manifest,yes,case branch only; excluded from candidate ranking
+clouds,scene6_3s,,none,user_confirmed,approved_prior_manifest,yes,
+small_animal,small_animal_2s,1,invalid_candidate,user_confirmed,approved_prior_manifest,no,Mouse is the subject but the detector box misses it
+small_animal,small_animal_2s,,invalid_candidate,user_confirmed,approved_prior_manifest,yes,case branch only; candidate box unusable
+street,street_14s,,out_of_scope,user_scope_change,approved_prior_manifest,yes,case branch only; excluded from candidate ranking
+street,street_6s,,out_of_scope,user_scope_change,approved_prior_manifest,yes,case branch only; excluded from candidate ranking
+street,street_8s,,out_of_scope,user_scope_change,approved_prior_manifest,yes,case branch only; excluded from candidate ranking
+5380467,0s,,no_error_observed,user_audit_2026-12-16,approved_observation,no,not an explicit none or positive label
+5380467,4s,#1,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,current candidate box accepted; development video
+5380467,10s,#1,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,current candidate box accepted; development video
+8487054,0s,T001,tracking_box_approved,user_audit_2026-12-16,approved_observation,no,"blue track box approval, not a separate editorial label"
+8487054,0s,T002,tracking_box_approved,user_audit_2026-12-16,approved_observation,no,"blue track box approval, not a separate editorial label"
+8487054,6s,#1,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,green recommendation box accepted; development video
+8487054,6s,#2,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,green recommendation box accepted; development video
+8487054,6s,#5,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,green recommendation box accepted; development video
+8487054,6s,#7,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,green recommendation box accepted; development video
+8487054,10s,#2,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,green recommendation box accepted; development video
+8487054,10s,#3,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,green recommendation box accepted; development video
+7889638,0s,#1 old,invalid_localization,user_audit_2026-12-16,approved_observation,no,target judgment accepted but old box too large
+7889638,3s,T001,tracking_box_approved,user_audit_2026-12-16,approved_observation,no,blue track box approval only
+7889638,7s,#1,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,green recommendation box accepted; development video
+7889638,7s,#2,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,green recommendation box accepted; development video
+7889638,16s,#1,recommend,user_audit_2026-12-16,approved_observation,after_feature_rebuild,green recommendation box accepted; development video
+7889638,0s,grape cluster,missing_independent_candidate_in_first_pass,user_audit_2026-12-16,approved_observation,no,new color-component box has not received an editorial recommendation label
+7889638,3s,grape cluster,missing_independent_candidate_in_first_pass,user_audit_2026-12-16,approved_observation,no,new color-component box has not received an editorial recommendation label
+7889638,7s,grape cluster,missing_independent_candidate_in_first_pass,user_audit_2026-12-16,approved_observation,no,new color-component box has not received an editorial recommendation label
+7889638,16s,grape cluster,missing_independent_candidate_in_first_pass,user_audit_2026-12-16,approved_observation,no,new color-component box has not received an editorial recommendation label
