@@ -5,7 +5,7 @@
 | 优先级 | 事项 | 状态与验收标准 |
 |---|---|---|
 | 已有能力 | 多主体独立编辑及合成 | 本机已实际验证四段视频、双轨及三轨导出；身份质量另计。 |
-| P0 | 断裂轨迹的用户手动合并、遮挡隐藏与短暂漏检插值 | 已实现候审版，受控坐标、编辑状态及 MP4 测试通过。需在原 Mac/OpenCV 与实际雪地双犬、篮球模型轨迹上验收；不自动合并不同主体，不需要重训。 |
+| P0 | 断裂轨迹的用户手动合并、遮挡隐藏与短暂漏检插值 | Mac/OpenCV 14 项测试、真实篮球 Safari 修框导出及 API 隐藏双主体导出通过；真实双犬的同时可见轨迹被安全拒绝合并。正确合并仍仅受控证据；下一步需按时间段拆分/重接，不需要重训。 |
 | P1 | 自动身份重关联与轨迹稳定 | 用户确认的合并、遮挡隐藏和短暂补齐已有；自动寻找断裂编号并恢复身份尚未实现。实测修正次数及耗时，再决定自动化成本。 |
 | P1 | 低分辨率代理分析 → 原片渲染 | 已确定思路，尚未实现。现有模型已缩放至 960 px；先验证原片解码与代理全流程总耗时、时间映射、小目标质量，再增设高清导出。 |
 | P2 | 音轨保留、编辑状态持久化及文字避让 | 尚未实施，依据真实剪辑用途逐项排期。 |
@@ -13,4 +13,4 @@
 
 [阶段 07 真实视频测试](../research/phase_07_editing_workflow/evidence/2026-12-28_multi_subject_validation.md) · [代理方案](../research/phase_07_editing_workflow/evidence/2026-12-28_proxy_resolution_plan.md)
 
-[轨迹断裂修复候审记录](../research/phase_07_editing_workflow/evidence/2026-12-28_track_repair.md)
+[轨迹断裂修复候审记录](../research/phase_07_editing_workflow/evidence/2026-12-28_track_repair.md) · [Mac 实机验收](../research/phase_07_editing_workflow/evidence/2026-12-28_track_repair_native_validation.md)
