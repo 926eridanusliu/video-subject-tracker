@@ -9,6 +9,7 @@
 - 基础版 **v17 + 推荐器 v1** 是本机默认；v41 是可主动选择的实验版，不是已全面验收的升级。
 - 支持 MP4/MOV 上传、主体推荐、实时文字跟随预览、360° 位置拖动、字号及颜色、透明背景、逐主体关键帧修正。
 - 本机开发版支持多主体独立设置和同时导出；四段真实视频完成实际导出验证，但不表示每个检测框和轨迹都准确。
+- 新增轨迹断裂修复候审版：确认同一主体后合并编号；对短暂缺失可选择隐藏或坐标插值，支持撤销、保留文字样式及修正关键帧。当前已完成受控测试，待原 Mac/OpenCV 环境实机验收；不自动重新识别主体。
 - 公开网站采用预计算案例，不在服务器上运行 PyTorch；下载包本机运行。线上部署分支与本仓库研发主分支独立。
 
 ## 快速运行
@@ -22,7 +23,7 @@ pip install -r requirements.txt
 python server.py
 ```
 
-打开 <http://127.0.0.1:8765>。Windows 可使用 `release/start-windows.bat` 或按 [安装说明](release/README_FOR_VISITORS.md) 操作（Windows 实机尚未验证）。首次使用可能下载 TorchVision 官方检测权重。上传 MP4/MOV（小于 300 MB），选择一个或多个主体，为各自填写文字并调整样式，预览或暂停后修正关键帧，最后导出 MP4。当前导出最长边 1080 px、最多 20 条文字轨迹、无音轨。未填写文字的轨迹不参与合成。
+打开 <http://127.0.0.1:8765>。Windows 可使用 `release/start-windows.bat` 或按 [安装说明](release/README_FOR_VISITORS.md) 操作（Windows 实机尚未验证）。首次使用可能下载 TorchVision 官方检测权重。上传 MP4/MOV（小于 300 MB），选择一个或多个主体，为各自填写文字并调整样式，预览或暂停后修正关键帧；在“修复断裂轨迹”中合并同一物体的编号、明确选择隐藏或补齐空白，最后导出 MP4。当前导出最长边 1080 px、最多 20 条文字轨迹、无音轨。未填写文字的轨迹不参与合成。
 
 v41 额外需要官方 Mask R-CNN v2、OpenCV Zoo YuNet 2023mar 权重；默认从 Downloads 查找，也可设置 `VIDEO_V41_MASK_MODEL`、`VIDEO_V41_FACE_MODEL`。缺失时仍可使用基础版。详见 [技术边界](docs/technical_boundaries.md)。
 
@@ -35,7 +36,7 @@ v41 额外需要官方 Mask R-CNN v2、OpenCV Zoo YuNet 2023mar 权重；默认�
 | `app/backend/`、`app/frontend/` | 本机 HTTP 服务和编辑器 |
 | `src/pipelines/` | 默认 v17 与可选 v41 检测、推荐、跟踪流水线 |
 | `src/recommendation/` | 特征、排序、推荐器及在线决策 |
-| `src/tracking/`、`src/rendering/` | 关键帧校正与文字渲染 |
+| `src/tracking/`、`src/rendering/` | 关键帧校正、断裂轨迹修复与文字渲染 |
 | `models/` | 冻结推荐权重和候选小型推荐权重 |
 | `research/` | 按研发阶段保存的原始实验与审核证据 |
 | `docs/` | 统一研发日志、架构、边界、路径索引 |
@@ -63,4 +64,4 @@ python -m unittest discover -s tests
 python release/build_release.py
 ```
 
-当前优先级是**减少用户手动修正次数，而不是让模型永远正确**。下一步先做可控的轨迹断裂回接，再验证低分辨率代理与原片高清导出；只有故障归因证明模型改进有净收益时才增加训练成本。见 [研发路线](docs/roadmap.md) 和 [Issue #1](https://github.com/926eridanusliu/video-subject-tracker/issues/1)。
+当前优先级是**减少用户手动修正次数，而不是让模型永远正确**。已实现可控的轨迹断裂回接，下一步在实际 Mac/模型输出上验收，再验证低分辨率代理与原片高清导出；只有故障归因证明模型改进有净收益时才增加训练成本。见 [研发路线](docs/roadmap.md) 和 [Issue #1](https://github.com/926eridanusliu/video-subject-tracker/issues/1)。

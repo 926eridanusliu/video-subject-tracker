@@ -81,6 +81,38 @@
         <p class="muted">点击框或列表来切换编辑主体。填写文字即加入导出；其他主体的设置会保留。</p>
         <div id="tracks" class="tracks"></div>
         <p id="layer-count" class="layer-count" role="status">0 个主体已添加文字</p>
+        <details id="repair-controls" class="repair-controls">
+          <summary>修复断裂轨迹</summary>
+          <p id="repair-current" class="muted">先选择一个主体。</p>
+          <fieldset id="repair-fields">
+            <legend>合并同一主体</legend>
+            <label for="repair-target">待合并的轨迹</label>
+            <div class="repair-row">
+              <select id="repair-target" aria-label="待合并的轨迹"></select>
+              <button id="repair-inspect" type="button">查看</button>
+            </div>
+            <label for="repair-style">保留哪套文字和样式</label>
+            <select id="repair-style"><option value="keep">当前主体</option><option value="join">待合并主体</option></select>
+            <label class="repair-confirm"><input id="repair-confirm" type="checkbox"> 我确认两条轨迹是同一个物体</label>
+            <button id="repair-merge" type="button" class="repair-primary">合并轨迹</button>
+            <p class="muted">曾同时出现的轨迹不能合并。合并后，未观察到的区间默认隐藏。</p>
+            <div class="divider"></div>
+            <label for="repair-gap">修复空白区间</label>
+            <div class="repair-row">
+              <select id="repair-gap" aria-label="空白区间"></select>
+              <button id="repair-gap-inspect" type="button">查看</button>
+            </div>
+            <p id="repair-gap-info" class="muted">请选择有前后可见位置的空白区间。</p>
+            <button id="repair-hide" type="button">遮挡：隐藏空白</button>
+            <button id="repair-fill" type="button">始终可见：插值补齐</button>
+            <p class="muted">只在确认主体一直可见、没有切镜时补齐，前后相隔最多 3 秒。插值不改变原视频。</p>
+          </fieldset>
+          <div class="repair-actions">
+            <button id="repair-undo" type="button">撤销上一步</button>
+            <button id="repair-reset" type="button">恢复原始轨迹</button>
+          </div>
+          <p id="repair-status" class="repair-status" role="status" aria-live="polite"></p>
+        </details>
         <div class="divider"></div>
         <label id="active-track-title" for="label-text" class="field-label">要显示的文字</label>
         <input id="label-text" type="text" maxlength="40" placeholder="例如：继续向前">
@@ -107,7 +139,7 @@
         <button id="export" class="primary wide" disabled>导出跟随视频</button>
         <p id="export-status" class="muted" role="status" aria-live="polite"></p>
         <a id="download" class="download hidden" download="text_follow.mp4">下载 MP4 ↗</a>
-        <p class="fine-print">所有已添加文字的主体会合成到同一个 MP4。导出最长边不超过 1080 像素；文字位置由检查点与手动修正关键帧共同插值，隐藏主体时不显示。导出的 MP4 暂不保留音轨。</p>
+        <p class="fine-print">所有已添加文字的主体会合成到同一个 MP4。导出最长边不超过 1080 像素；文字位置由检查点、轨迹修复与手动修正关键帧共同决定，隐藏主体时不显示。导出的 MP4 暂不保留音轨。</p>
       </aside>
     </section>
   </main>

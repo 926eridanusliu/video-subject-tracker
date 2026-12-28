@@ -26,8 +26,8 @@ function correctionContext() {
     Math.max(0,Math.min(session.frames-1,Math.floor(mediaTime()*session.fps+1e-4)));
   return {rows:session.timeline,frame,fps:session.fps,count:session.frames,
     width:session.analysis_width,height:session.analysis_height,track:chosen,
-    ready:isMov() ? loadedFrame>=0&&loadedFrame===shownFrame :
-      ui.video.readyState>=2&&!ui.video.seeking};
+    ready:!repairBusy&&(isMov() ? loadedFrame>=0&&loadedFrame===shownFrame :
+      ui.video.readyState>=2&&!ui.video.seeking)};
 }
 const correction = new KeyframeCorrections.Editor({
   root:$('keyframe-controls'),canvas:ui.canvas,context:correctionContext,
@@ -38,9 +38,216 @@ const correction = new KeyframeCorrections.Editor({
     for(const el of [...ui.tracks.querySelectorAll('button'),...ui.checkpoints.querySelectorAll('button')])el.disabled=locked;
     updateExportButton();
   },
-  changed:()=>{editChanged();updateExportButton();},
+  changed:()=>{editChanged();saveRepairState();updateExportButton();},
   redraw:()=>draw()
 });
+
+// Track repairs are a declarative edit plan. Raw model checkpoints never change.
+// The server returns resolved checkpoints used by both this editor and export.
+const repairUI = {root:$('repair-controls'),fields:$('repair-fields'),current:$('repair-current'),
+  target:$('repair-target'),inspect:$('repair-inspect'),style:$('repair-style'),confirm:$('repair-confirm'),
+  merge:$('repair-merge'),gap:$('repair-gap'),gapInspect:$('repair-gap-inspect'),gapInfo:$('repair-gap-info'),
+  hide:$('repair-hide'),fill:$('repair-fill'),undo:$('repair-undo'),reset:$('repair-reset'),status:$('repair-status')};
+let rawRepairData = null, repairHistory = [], repairBusy = false, repairUIRows = null, repairUITrack = null;
+const repairData = () => ({timeline:session.timeline,tracks:session.tracks,gaps:session.gaps||[],
+  repair_plan:session.repair_plan||{merges:[],gaps:[]}});
+const hasRepair = () => !!((session?.repair_plan?.merges.length||0)+(session?.repair_plan?.gaps.length||0));
+const repairStorageKey = () => 'video_follow_track_repair_v1:'+session.id;
+const originalCorrectionKey = () => 'video_manual_keyframes_v1:local-'+session.id;
+const cloned = x => JSON.parse(JSON.stringify(x));
+const currentGap = () => (session?.gaps||[]).find(g=>g.track_id===chosen &&
+  repairUI.gap.value===g.start_frame+':'+g.end_frame);
+const repairMessage = message => {repairUI.status.textContent=message;};
+function saveRepairState(){
+  if(!session)return;
+  try{
+    if(hasRepair()) localStorage.setItem(repairStorageKey(),JSON.stringify({plan:session.repair_plan,edits:correction.edits}));
+    else localStorage.removeItem(repairStorageKey());
+  }catch(_){repairMessage('浏览器无法保存修复；本次预览与导出仍可使用。');}
+}
+async function resolveRepair(plan, owner=session){
+  return await json('/api/track-repair',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({session_id:owner.id,repair_plan:plan})});
+}
+function checkRepairEdits(edits, data){
+  for(const [id,values] of Object.entries(edits)){
+    if(!Array.isArray(values)||values.length>200)throw Error('合并后的关键帧超过 200 个，请先删去不需要的修正。');
+    if(!values.length)continue;
+    if(!data.tracks.some(t=>t.id===id))throw Error('修正关键帧的轨迹已不存在。');
+    const anchors=KeyframeCorrections.anchorsFor(data.timeline,id), seen=new Set();
+    for(const v of values){
+      if(!v||!Number.isInteger(v.frame)||v.frame<0||v.frame>=session.frames||seen.has(v.frame)
+        ||!KeyframeCorrections.valid(v.box,session.analysis_width,session.analysis_height)
+        ||!KeyframeCorrections.at(anchors,v.frame))
+        throw Error('已有修正关键帧位于本次隐藏区间或重复帧。请先删除冲突的修正，再操作。');
+      seen.add(v.frame);
+    }
+  }
+}
+function setRepairData(data){
+  Object.assign(session,{timeline:data.timeline,tracks:data.tracks,gaps:data.gaps,repair_plan:data.repair_plan});
+  repairUIRows=null;
+}
+function snapshotLayer(id){
+  const l=layers.get(id);
+  return l?{text:l.text,angle:l.angle,style:{...l.style},previousOpacity:l.previousOpacity}:null;
+}
+function putLayer(id, saved){
+  const old=layers.get(id);if(old)clearTimeout(old.timer);
+  layers.delete(id);
+  if(saved)layers.set(id,{...freshLayer(),...saved,style:{...saved.style}});
+}
+function refreshRepair(){
+  if(!session)return;
+  if(repairUIRows!==session.timeline||repairUITrack!==chosen){
+    repairUIRows=session.timeline;repairUITrack=chosen;
+    const t=session.tracks.find(x=>x.id===chosen);
+    repairUI.current.textContent=t?('当前主体 '+t.id+((t.members||[]).length>1?' · 已合并 '+t.members.join(' + '):''))
+      :'先选择一个主体。';
+    const prevTarget=repairUI.target.value,prevGap=repairUI.gap.value;
+    repairUI.target.replaceChildren(new Option('请选择轨迹',''));
+    if(t){
+      const overlap=new Set();
+      for(const row of session.timeline)if(row.boxes[chosen])for(const id of Object.keys(row.boxes))if(id!==chosen)overlap.add(id);
+      // A user-confirmed interpolation can make two repaired tracks co-visible;
+      // list as a conflict, but the server remains the authoritative validator.
+      for(const other of session.tracks.filter(x=>x.id!==chosen)){
+        const o=new Option(other.id+' · '+other.first_time.toFixed(1)+'–'+(other.last_time??other.first_time).toFixed(1)+'s'+
+          (overlap.has(other.id)?' · 同时可见':''),other.id);
+        o.disabled=overlap.has(other.id);repairUI.target.append(o);
+      }
+    }
+    if([...repairUI.target.options].some(o=>o.value===prevTarget&&!o.disabled))repairUI.target.value=prevTarget;
+    else repairUI.target.value='';
+    repairUI.confirm.checked=false;
+    repairUI.style.value=layers.get(chosen)?.text.trim()?'keep':'join';
+    repairUI.gap.replaceChildren(new Option('请选择空白区间',''));
+    for(const gap of (session.gaps||[]).filter(g=>g.track_id===chosen)){
+      const mode=gap.mode==='interpolate'?'已补齐':gap.mode==='hide'?'隐藏':'原始隐藏';
+      repairUI.gap.append(new Option((gap.start_frame/session.fps).toFixed(2)+'–'+(gap.end_frame/session.fps).toFixed(2)+'s · '+mode,gap.start_frame+':'+gap.end_frame));
+    }
+    if(prevGap&&[...repairUI.gap.options].some(o=>o.value===prevGap))repairUI.gap.value=prevGap;
+    else if(repairUI.gap.options.length===2)repairUI.gap.selectedIndex=1;
+  }
+  const blocked=repairBusy||exportBusy||!!correction.draft;
+  repairUI.fields.disabled=blocked||!chosen;
+  const target=repairUI.target.value;
+  repairUI.inspect.disabled=blocked||!target;
+  repairUI.merge.disabled=blocked||!target||!repairUI.confirm.checked;
+  const gap=currentGap();
+  repairUI.gapInspect.disabled=blocked||!gap;
+  repairUI.hide.disabled=blocked||!gap||gap.mode==='hide';
+  repairUI.fill.disabled=blocked||!gap||!gap.fillable||gap.mode==='interpolate';
+  repairUI.undo.disabled=blocked||!repairHistory.length;
+  repairUI.reset.disabled=blocked||!hasRepair();
+  repairUI.gapInfo.textContent=gap?(
+    '两端相隔 '+gap.seconds.toFixed(2)+' 秒 · '+gap.missing_checkpoints+' 个缺失检查点 · '+
+    (gap.mode==='interpolate'?'已使用插值框':gap.mode==='hide'?'空白区间隐藏':'按原始检查点隐藏')+
+    (gap.fillable?'':' · 超过短暂补齐上限')):'请选择当前主体前后都可见的空白区间。';
+}
+repairUI.target.addEventListener('change',()=>{repairUI.confirm.checked=false;repairUI.style.value=layers.get(chosen)?.text.trim()?'keep':'join';refreshRepair();});
+repairUI.confirm.addEventListener('change',refreshRepair);
+repairUI.gap.addEventListener('change',refreshRepair);
+repairUI.inspect.addEventListener('click',()=>{
+  const t=session?.tracks.find(x=>x.id===repairUI.target.value);
+  if(t){correction.o.pause();seek(t.first_time);}
+});
+repairUI.gapInspect.addEventListener('click',()=>{
+  const g=currentGap();if(g){correction.o.pause();seek((g.start_frame+g.end_frame)/2/session.fps);}
+});
+function finishRepair(data, nextEdits, nextChosen, affected, layerChanges){
+  setRepairData(data);
+  for(const [id,saved] of Object.entries(layerChanges))putLayer(id,saved);
+  correction.edits=nextEdits;
+  correction.key=hasRepair()?null:originalCorrectionKey();
+  correction.cache.clear();correction.listKey='';
+  chosen=nextChosen&&session.tracks.some(t=>t.id===nextChosen)?nextChosen:null;
+  if(chosen&&!layers.has(chosen))layers.set(chosen,freshLayer());
+  rebuildTrackList();syncEditor();
+  // The original per-video correction storage is preserved while a repair is active.
+  correction.persist();
+  for(const id of affected)if(layers.get(id)?.text.trim())requestPanel(id);
+  updateExportButton();draw();
+}
+async function applyRepair(plan, affected, mutate, message){
+  if(!session||repairBusy||exportBusy||correction.draft)return;
+  const owner=session;
+  repairBusy=true;refreshRepair();updateExportButton();correction.sync();repairMessage('正在计算修复…');
+  try{
+    const data=await resolveRepair(plan,owner);
+    if(session!==owner)return;
+    // Snapshot only affected identities; undo never rolls back unrelated labels.
+    const previous={data:repairData(),chosen,affected:[...affected],layerStates:{},edits:{}};
+    for(const id of affected){
+      previous.layerStates[id]=snapshotLayer(id);
+      previous.edits[id]=correction.exportFor(id);
+    }
+    const nextEdits=cloned(correction.edits),layerChanges={};
+    mutate(nextEdits,layerChanges);
+    checkRepairEdits(nextEdits,data);
+    repairHistory.push(previous);
+    finishRepair(data,nextEdits,chosen,affected,layerChanges);
+    repairMessage(message);
+  }catch(error){if(session===owner)repairMessage('未应用修复：'+error.message);}
+  finally{if(session===owner){repairBusy=false;refreshRepair();updateExportButton();correction.sync();draw();}}
+}
+repairUI.merge.addEventListener('click',()=>{
+  if(repairUI.merge.disabled)return;
+  const keep=chosen, join=repairUI.target.value, styleOwner=repairUI.style.value==='join'?join:keep;
+  const plan=cloned(session.repair_plan);
+  plan.merges.push({keep,join});
+  for(const gap of plan.gaps)if(gap.track_id===join)gap.track_id=keep;
+  applyRepair(plan,[keep,join],(edits,changes)=>{
+    edits[keep]=[...(edits[keep]||[]),...(edits[join]||[])].sort((a,b)=>a.frame-b.frame);
+    delete edits[join];
+    changes[keep]=snapshotLayer(styleOwner)||{text:'',angle:270,style:defaultStyle(),previousOpacity:92};
+    changes[join]=null;
+  },join+' 已合并到 '+keep+'。空白区间默认隐藏，文字在主体重新出现时恢复。');
+});
+function setGapMode(mode){
+  const gap=currentGap();if(!gap)return;
+  const plan=cloned(session.repair_plan),key=g=>g.track_id===gap.track_id&&g.start_frame===gap.start_frame&&g.end_frame===gap.end_frame;
+  plan.gaps=plan.gaps.filter(g=>!key(g));
+  plan.gaps.push({track_id:gap.track_id,start_frame:gap.start_frame,end_frame:gap.end_frame,mode});
+  applyRepair(plan,[gap.track_id],()=>{},mode==='interpolate'?'已补齐该短暂漏检区间。请播放确认位置，必要时修正关键帧。':'已隐藏该区间，主体重新出现后恢复原文字。');
+}
+repairUI.hide.addEventListener('click',()=>setGapMode('hide'));
+repairUI.fill.addEventListener('click',()=>setGapMode('interpolate'));
+repairUI.undo.addEventListener('click',()=>{
+  if(repairUI.undo.disabled)return;
+  const prev=repairHistory[repairHistory.length-1];
+  if(!confirm('撤销上一次轨迹修复？该主体自这次修复后的文字和关键帧调整也会回到修复前；其他主体不受影响。'))return;
+  repairHistory.pop();
+  const edits=cloned(correction.edits);
+  for(const id of prev.affected){if(prev.edits[id].length)edits[id]=prev.edits[id];else delete edits[id];}
+  finishRepair(prev.data,edits,prev.chosen,prev.affected,prev.layerStates);
+  repairMessage('已撤销上一次修复。');
+});
+repairUI.reset.addEventListener('click',()=>{
+  if(repairUI.reset.disabled||!confirm('恢复原始模型轨迹？所有合并、补齐与修复期间的框调整都会撤销，恢复原始保存的关键帧；仍存在的主体保留当前文字样式。'))return;
+  setRepairData(rawRepairData);repairHistory=[];
+  if(!session.tracks.some(t=>t.id===chosen))chosen=null;
+  correction.configure('local-'+session.id);
+  saveRepairState();editChanged();rebuildTrackList();syncEditor();updateExportButton();draw();
+  repairMessage('已恢复原始轨迹和原有关键帧。');
+});
+async function restoreRepair(){
+  rawRepairData=repairData();repairHistory=[];repairBusy=true;repairUIRows=null;
+  repairMessage('');
+  const owner=session;
+  try{
+    const saved=JSON.parse(localStorage.getItem(repairStorageKey())||'null');
+    if(saved?.plan){
+      const data=await resolveRepair(saved.plan,owner);
+      if(session!==owner)return;
+      checkRepairEdits(saved.edits||{},data);
+      setRepairData(data);
+      correction.key=null;correction.edits=saved.edits||{};correction.cache.clear();correction.listKey='';
+      repairMessage('已恢复本视频保存的轨迹修复与关键帧。');
+    }
+  }catch(_){if(session===owner)repairMessage('保存的修复无法应用，本次保留原始轨迹。');}
+  finally{if(session===owner)repairBusy=false;}
+}
 
 function getStyle() {
   return {font_size:Number(styleUI.size.value),text_color:styleUI.text.value,
@@ -172,7 +379,7 @@ ui.file.addEventListener('change', () => {
 
 ui.analyze.addEventListener('click', async () => {
   const file = ui.file.files[0];
-  if (!file) return;
+  if (!file||repairBusy) return;
   const version = ui.engine.value;
   if(correction.draft)correction.cancel();
   session = null; chosen = null; clearLayers(); editChanged();
@@ -193,7 +400,7 @@ ui.analyze.addEventListener('click', async () => {
     }
     session = await json(`/api/session/${start.job_id}`);
     history.replaceState({}, '', `/?session=${session.id}`);
-    showSession();
+    await showSession();
     status(`${session.analysis_version === 'v41' ? '实验版 v41' : '基础版 v17'}分析完成：${session.timeline.length} 个检查点，${session.tracks.length} 条可选轨迹。`);
   } catch(error) {
     status(`无法完成分析：${error.message}`);
@@ -203,7 +410,7 @@ ui.analyze.addEventListener('click', async () => {
 });
 
 function choose(track) {
-  if(correction.draft||!session?.tracks.some(t=>t.id===track))return;
+  if(repairBusy||correction.draft||!session?.tracks.some(t=>t.id===track))return;
   chosen=track;
   if(!layers.has(track))layers.set(track,freshLayer());
   syncEditor();
@@ -212,9 +419,38 @@ function choose(track) {
   updateExportButton();draw();
 }
 
-function showSession() {
+function rebuildTrackList(){
+  ui.tracks.replaceChildren();
+  if (!session.tracks.length) {
+    const empty = document.createElement('p');
+    empty.className = 'muted'; empty.textContent = '这段视频暂时没有可选择的推荐主体。';
+    ui.tracks.append(empty);
+  }
+  for (const track of session.tracks) {
+    const button = document.createElement('button');
+    button.className = 'track'; button.dataset.id = track.id;
+    const title = document.createElement('strong'); title.textContent = `主体 ${track.id}`;
+    const detail = document.createElement('span');
+    detail.textContent = `${track.first_time.toFixed(1)} 秒首次出现 · ${track.points} 个可见检查点` + (track.interpolated_points?'（含 '+track.interpolated_points+' 个补齐）':'') + ((track.members||[]).length>1?' · 合并 '+track.members.join(' + '):'');
+    const label=document.createElement('span');label.className='track-label';label.textContent='未添加文字';
+    button.append(title, detail, label);
+    button.addEventListener('click', () => choose(track.id));
+    ui.tracks.append(button);
+  }
+  ui.checkpoints.replaceChildren();
+  for (const row of session.timeline) {
+    const button = document.createElement('button');
+    button.className = `checkpoint ${Object.keys(row.boxes).length ? '' : 'empty'}`;
+    button.textContent = `${row.time.toFixed(1)}s`;
+    button.title = Object.keys(row.boxes).length ? '点击跳转' : '此时没有显示推荐';
+    button.addEventListener('click', () => seek(row.frame/session.fps+1e-7));
+    ui.checkpoints.append(button);
+  }
+}
+
+async function showSession() {
   localStorage.setItem('video_follow_last_session', session.id);
-  chosen = null; visibleBoxes = []; editChanged();
+  chosen = null; visibleBoxes = []; repairUIRows=null; editChanged();
   clearLayers();syncEditor();
   ui.demoLiveInput.classList.toggle('hidden', !demoId || !session.tracks.length);
   ui.download.classList.add('hidden');
@@ -236,33 +472,9 @@ function showSession() {
     ui.video.src = session.video_url;
     ui.video.load();
   }
-  ui.tracks.replaceChildren();
-  if (!session.tracks.length) {
-    const empty = document.createElement('p');
-    empty.className = 'muted'; empty.textContent = '这段视频暂时没有可选择的推荐主体。';
-    ui.tracks.append(empty);
-  }
-  for (const track of session.tracks) {
-    const button = document.createElement('button');
-    button.className = 'track'; button.dataset.id = track.id;
-    const title = document.createElement('strong'); title.textContent = `主体 ${track.id}`;
-    const detail = document.createElement('span');
-    detail.textContent = `${track.first_time.toFixed(1)} 秒首次出现 · ${track.points} 个可见检查点`;
-    const label=document.createElement('span');label.className='track-label';label.textContent='未添加文字';
-    button.append(title, detail, label);
-    button.addEventListener('click', () => choose(track.id));
-    ui.tracks.append(button);
-  }
-  ui.checkpoints.replaceChildren();
-  for (const row of session.timeline) {
-    const button = document.createElement('button');
-    button.className = `checkpoint ${Object.keys(row.boxes).length ? '' : 'empty'}`;
-    button.textContent = `${row.time.toFixed(1)}s`;
-    button.title = Object.keys(row.boxes).length ? '点击跳转' : '此时没有显示推荐';
-    button.addEventListener('click', () => seek(row.frame/session.fps+1e-7));
-    ui.checkpoints.append(button);
-  }
-  correction.configure("local-"+session.id);
+  correction.configure('local-'+session.id);
+  await restoreRepair();
+  rebuildTrackList();
   seek(0);
   if (demoId) {
     if (session.tracks.length) {
@@ -303,9 +515,10 @@ function setAngle(value) {
 ui.angle.addEventListener('input', () => setAngle(ui.angle.value));
 function updateExportButton() {
   const list=included();
-  ui.export.disabled=exportBusy||!!correction.draft||!session||!list.length||!list.every(x=>ready(x.layer));
+  ui.export.disabled=repairBusy||exportBusy||!!correction.draft||!session||!list.length||!list.every(x=>ready(x.layer));
   ui.export.textContent=list.length?`导出 ${list.length} 个主体的跟随视频`:'导出跟随视频';
   $('remove-label').disabled=!active()?.text||!!correction.draft;
+  refreshRepair();
 }
 
 function checkpointAt(frame) {
@@ -354,10 +567,13 @@ function draw() {
     const h = (box[3] - box[1]) / session.analysis_height * height;
     ctx.strokeStyle = id === chosen ? '#F0E722' : layers.get(id)?.text.trim() ? '#00CBB7' : '#5381EC';
     ctx.lineWidth = id === chosen ? 3 : 2;
+    const gap=(session.gaps||[]).find(g=>g.track_id===id&&g.mode==='interpolate'&&previewFrame>g.start_frame&&previewFrame<g.end_frame);
+    if(gap)ctx.setLineDash([5,4]);
     ctx.strokeRect(x, y, w, h);
+    ctx.setLineDash([]);
     ctx.font = '700 13px sans-serif';
     ctx.fillStyle = id === chosen ? '#F0E722' : layers.get(id)?.text.trim() ? '#00CBB7' : '#5381EC';
-    ctx.fillText(id, Math.max(4,x), Math.max(16,y-5));
+    ctx.fillText(id+(gap?' · 补齐':''), Math.max(4,x), Math.max(16,y-5));
   }
   for(const {id,layer} of included()){
     const selected=visibleBoxes.find(item=>item.id===id);
@@ -475,11 +691,11 @@ window.addEventListener('resize', draw);
 
 ui.export.addEventListener('click', async () => {
   if(ui.export.disabled)return;
-  const owner=session, revision=editRevision;
+  const owner=session, revision=editRevision, repairPlan=cloned(session.repair_plan);
   const snapshot=included().map(({id,layer})=>({track_id:id,text:layer.text.trim(),angle:layer.angle,style:{...layer.style},keyframes:correction.exportFor(id)}));
   exportBusy=true;updateExportButton();ui.download.classList.add('hidden');
   try {
-    const start=await json('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:owner.id,layers:snapshot})});
+    const start=await json('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:owner.id,layers:snapshot,repair_plan:repairPlan})});
     while(true){
       const job=await json(`/api/status/${start.job_id}`);
       if(job.state==='error')throw new Error(job.error||'导出失败');
@@ -504,7 +720,7 @@ async function restoreSession() {
   if (!id) return;
   try {
     session = await json(`/api/session/${id}`);
-    showSession();
+    await showSession();
     if (!demoId) status(`已恢复上次分析：${session.name}`);
   } catch {
     if (demoId) ui.detailDescription.textContent = '案例暂时无法加载，请返回案例列表。';

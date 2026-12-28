@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import bisect
 import csv
 import json
 import math
@@ -12,7 +11,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from src.tracking.keyframes import box_at, corrected_anchors, validate_keyframes
+from src.tracking.keyframes import box_at, corrected_anchors, track_anchors, validate_keyframes
+from src.tracking.repair import resolve_repairs
 
 
 FONT_PATHS = [
@@ -47,19 +47,8 @@ def read_timeline(path: Path) -> list[dict]:
 
 def track_box_at(rows: list[dict], frame: int, track_id: str) -> list[float] | None:
     """Interpolate only between consecutive *visible* checkpoints of one identity."""
-    frames = [row['frame'] for row in rows]
-    index = bisect.bisect_right(frames, frame) - 1
-    if index < 0 or track_id not in rows[index]['boxes']:
-        return None
-    first = rows[index]
-    box = first['boxes'][track_id]
-    if index + 1 >= len(rows):
-        return box if frame == first['frame'] else None
-    second = rows[index + 1]
-    if track_id not in second['boxes']:
-        return box if frame < second['frame'] else None
-    ratio = (frame - first['frame']) / (second['frame'] - first['frame'])
-    return [a + (b - a) * ratio for a, b in zip(box, second['boxes'][track_id])]
+    anchors = track_anchors(rows, track_id)
+    return box_at(anchors, [f for f, _ in anchors], frame)
 
 
 def validate_style(value: dict | None = None) -> dict:
@@ -181,7 +170,7 @@ def validate_layers(value, rows, frame_count, width, height):
 
 
 def render_video_multi(source: Path, timeline: Path, output: Path, layers: list[dict],
-                       progress=None, max_side: int = 1080) -> dict:
+                       progress=None, max_side: int = 1080, repair_plan=None) -> dict:
     """Composite independent labels in list order, decoding and encoding only once."""
     rows = read_timeline(timeline)
     cap = cv2.VideoCapture(str(source))
@@ -205,6 +194,8 @@ def render_video_multi(source: Path, timeline: Path, output: Path, layers: list[
         raise ValueError('推理坐标与导出尺寸不一致')
     prepared = []
     try:
+        if repair_plan:
+            rows = resolve_repairs(rows, repair_plan, fps)['timeline']
         for layer in validate_layers(layers, rows, count, analysis_w, analysis_h):
             anchors = corrected_anchors(rows, layer['track_id'], layer['keyframes'])
             panel = make_panel(layer['text'], out_w, out_h, layer['style'])
@@ -247,7 +238,9 @@ def render_video_multi(source: Path, timeline: Path, output: Path, layers: list[
                for (layer, _, _, _), n in zip(prepared, counts)]
     return dict(frames=count, labeled_frames=drawn, fps=fps, width=out_w, height=out_h,
                 has_audio=False, track_count=len(details), label_instances=sum(counts),
-                tracks=details, manual_keyframes=sum(d['manual_keyframes'] for d in details))
+                tracks=details, manual_keyframes=sum(d['manual_keyframes'] for d in details),
+                repair_merges=len((repair_plan or {}).get('merges', [])),
+                repair_gaps=len((repair_plan or {}).get('gaps', [])))
 
 
 def render_video(source: Path, timeline: Path, output: Path, track_id: str,

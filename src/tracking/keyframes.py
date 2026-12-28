@@ -13,7 +13,17 @@ MAX_KEYFRAMES = 200
 
 
 def track_anchors(rows, track_id):
-    return [(r['frame'], r['boxes'].get(track_id)) for r in rows]
+    anchors = {}
+    for row in rows:
+        frame = row['frame']
+        # A generated checkpoint is an editor visibility entry, not a fixed
+        # observation. Interpolate from real/corrected endpoints instead.
+        if track_id in row.get('repair_interpolated', ()):
+            continue
+        anchors[frame] = row['boxes'].get(track_id)
+        if track_id in row.get('repair_hidden_after', ()):
+            anchors[frame + 1] = None
+    return sorted(anchors.items())
 
 
 def box_at(anchors, frames, frame):

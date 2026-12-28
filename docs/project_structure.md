@@ -14,6 +14,7 @@ src/
   pipelines/experimental.py        # v41：可选实验
   recommendation/                 # 视觉特征、排序、网络、在线决策
   tracking/keyframes.py           # 手动关键帧与修正
+  tracking/repair.py              # 合并编号、遮挡隐藏与短暂漏检插值
   rendering/text_overlay.py       # 文字位置、样式、插值、合成
 models/                            # v1 正式权重；v2/v3 候选权重
 research/
@@ -46,6 +47,7 @@ data/                              # 本机资料，不提交 Git
 | 默认流水线 | [baseline.py](../src/pipelines/baseline.py) |
 | 实验流水线 | [experimental.py](../src/pipelines/experimental.py) |
 | 轨迹校正 | [keyframes.py](../src/tracking/keyframes.py) |
+| 断裂轨迹修复 | [repair.py](../src/tracking/repair.py)，后端验证修复计划，预览与导出共享修复坐标 |
 | 渲染 | [text_overlay.py](../src/rendering/text_overlay.py) |
 
 命令行检查：`python -m src.pipelines.baseline --help`；`python -m src.pipelines.experimental --help`。本机服务仍使用 `python server.py`。网站源码构建为静态文件；`cloudflare-site` 部署分支不参与本次重构，不会因 main 的目录整理而切换版本。

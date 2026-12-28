@@ -1,5 +1,5 @@
 /* Manual anchors, shared by the browser examples and the local editor.
-   Keep this interpolation contract in sync with corrections.py. */
+   Keep this interpolation contract in sync with src/tracking/keyframes.py. */
 (function (root) {
   'use strict';
   const MAX = 200;
@@ -17,7 +17,15 @@
     const t = (frame-f)/(next[0]-f);
     return b.map((v,i)=>v+(next[1][i]-v)*t);
   }
-  const anchorsFor = (rows,id) => rows.map(r=>[r.frame,r.boxes[id]||null]);
+  function anchorsFor(rows,id) {
+    const points=new Map();
+    for(const row of rows){
+      if(row.repair_interpolated?.includes(id))continue;
+      points.set(row.frame,row.boxes[id]||null);
+      if(row.repair_hidden_after?.includes(id))points.set(row.frame+1,null);
+    }
+    return [...points].sort((a,b)=>a[0]-b[0]);
+  }
   function merged(rows,id,edits) {
     const points = new Map(anchorsFor(rows,id));
     for(const item of edits) points.set(item.frame,item.box);
@@ -66,7 +74,7 @@
     }
     persist() {
       this.cache.clear();this.listKey='';
-      try{localStorage.setItem(this.key,JSON.stringify(this.edits));}catch(_){}
+      try{if(this.key)localStorage.setItem(this.key,JSON.stringify(this.edits));}catch(_){}
       this.o.changed?.();this.sync();this.o.redraw();
     }
     exportFor(id) {return (this.edits[id]||[]).map(x=>({frame:x.frame,box:[...x.box]}));}

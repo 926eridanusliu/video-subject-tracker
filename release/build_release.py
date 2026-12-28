@@ -18,7 +18,7 @@ FILES = [
     "src/recommendation/__init__.py", "src/recommendation/visual_features.py",
     "src/recommendation/ranker.py", "src/recommendation/editorial_model.py",
     "src/recommendation/online_decision.py", "src/tracking/__init__.py",
-    "src/tracking/keyframes.py", "src/rendering/__init__.py",
+    "src/tracking/keyframes.py", "src/tracking/repair.py", "src/rendering/__init__.py",
     "src/rendering/text_overlay.py",
     "release/README_FOR_VISITORS.md", "release/start-mac.command",
     "release/start-windows.bat", "release/run-server.bat",

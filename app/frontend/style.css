@@ -70,3 +70,21 @@ canvas.kf-editing{cursor:crosshair!important;touch-action:none}
 .track.has-label .track-label{color:#087c70}
 .remove-label{margin-top:8px;padding:6px 10px;border:1px solid #c4d8f5;border-radius:8px;background:#f1f6ff;color:#163a87;font-size:12px}
 .remove-label:disabled{opacity:.45}
+
+
+/* Non-destructive track repair, within the existing subject editor. */
+.repair-controls {margin: 12px 0; border: 1px solid #c6d7ee; border-radius: 12px; padding: 12px; background: #f5f9ff;}
+.repair-controls summary {cursor:pointer; font-weight: 700; color:#163a87;}
+.repair-controls fieldset {border:0; padding:0; margin:10px 0 0; min-width:0;}
+.repair-controls legend {font-size: .91rem; font-weight:700; margin-bottom:8px;}
+.repair-controls label {display:block; font-size:.83rem; margin:8px 0 5px;}
+.repair-controls select {width:100%; min-width:0; padding:8px 9px; border:1px solid #b9cce7; border-radius:7px; background:white; color:#163a87; font:inherit;}
+.repair-row {display:flex; gap:6px; align-items:center;}
+.repair-row select {flex:1;}
+.repair-controls button {padding:8px 10px; font-size:.83rem; border:1px solid #b9cce7; border-radius:7px; background:#fff; color:#163a87; cursor:pointer;}
+.repair-controls button:disabled {opacity:.48; cursor:not-allowed;}
+.repair-controls .repair-primary {background:#163a87; color:white; border-color:#163a87; width:100%; margin:6px 0;}
+.repair-controls .repair-confirm {display:flex; align-items:center; gap:6px;}
+.repair-actions {display:flex; flex-wrap:wrap; gap:6px;}
+.repair-status {margin:8px 0 0; font-size:.84rem; color:#163a87; overflow-wrap:anywhere;}
+.repair-controls .muted {font-size:.78rem; line-height:1.5; margin:7px 0;}

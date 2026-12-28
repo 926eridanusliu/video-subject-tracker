@@ -23,6 +23,7 @@ import cv2
 
 from PIL import Image
 from src.rendering.text_overlay import read_timeline, render_video_multi, make_panel, validate_layers, output_dimensions
+from src.tracking.repair import resolve_repairs
 
 
 HERE = Path(__file__).resolve().parents[2]
@@ -161,7 +162,7 @@ def run_inference(job_id: str) -> None:
         save_manifest(job_id)
 
 
-def run_export(export_id: str, session_id: str, layers: list[dict]) -> None:
+def run_export(export_id: str, session_id: str, layers: list[dict], repair_plan=None) -> None:
     with guard:
         job = jobs[export_id]
         job['state'] = 'running'
@@ -172,7 +173,7 @@ def run_export(export_id: str, session_id: str, layers: list[dict]) -> None:
         def progress(value):
             with guard:
                 job['progress'] = round(value, 3)
-        result = render_video_multi(source, timeline, output, layers, progress=progress)
+        result = render_video_multi(source, timeline, output, layers, progress=progress, repair_plan=repair_plan)
         with guard:
             job.update(state='done', result=result, output=str(output), progress=1.)
     except Exception as exc:
@@ -259,7 +260,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json_response({'png': base64.b64encode(buf.getvalue()).decode('ascii'),
                     'output_width': w, 'output_height': h,
                     'panel_width': panel.shape[1], 'panel_height': panel.shape[0]})
-            if path == '/api/export':
+            if path in ('/api/track-repair', '/api/export'):
                 request = self.read_json(max_length=1024 * 1024)
                 if not isinstance(request, dict):
                     raise ValueError('请求格式无效')
@@ -271,6 +272,10 @@ class Handler(BaseHTTPRequestHandler):
                 if not session or session['state'] != 'done' or session['kind'] != 'inference':
                     raise ValueError('请先完成视频分析')
                 rows = read_timeline(DATA / 'runs' / session_id / 'inference' / 'timeline.csv')
+                repaired = resolve_repairs(rows, request.get('repair_plan'), session['fps'])
+                if path == '/api/track-repair':
+                    return self.json_response(repaired)
+                rows = repaired['timeline']
                 scale = min(1., 960 / max(session['width'], session['height']))
                 raw_layers = request.get('layers') if 'layers' in request else [request]
                 layers = validate_layers(raw_layers, rows, session['frames'],
@@ -281,7 +286,7 @@ class Handler(BaseHTTPRequestHandler):
                 with guard:
                     jobs[export_id] = {'id': export_id, 'kind': 'export', 'state': 'queued',
                                        'progress': 0., 'session_id': session_id}
-                export_queue.submit(run_export, export_id, session_id, layers)
+                export_queue.submit(run_export, export_id, session_id, layers, repaired['repair_plan'])
                 return self.json_response({'job_id': export_id}, 202)
             self.json_response({'error': '未知操作'}, 404)
         except (ValueError, json.JSONDecodeError) as exc:
@@ -369,19 +374,14 @@ class Handler(BaseHTTPRequestHandler):
                 if job.get('kind') != 'inference' or job.get('state') != 'done':
                     return self.json_response({'error': '分析尚未完成'}, 404)
                 rows = read_timeline(DATA / 'runs' / session_id / 'inference' / 'timeline.csv')
-                tracks = {}
-                for row in rows:
-                    for track in row['boxes']:
-                        tracks.setdefault(track, {'id': track, 'first_time': row['time'], 'points': 0})
-                        tracks[track]['points'] += 1
+                repaired = resolve_repairs(rows, None, job['fps'])
                 w, h = job['width'], job['height']
                 scale = min(1., 960 / max(w, h))
                 return self.json_response({'id': session_id, 'name': job['name'],
                                            'analysis_version': job.get('analysis_version', 'v17'),
                                            'fps': job['fps'], 'frames': job['frames'],
                                            'width': w, 'height': h, 'analysis_width': round(w * scale),
-                                           'analysis_height': round(h * scale), 'timeline': rows,
-                                           'tracks': list(tracks.values()),
+                                           'analysis_height': round(h * scale), **repaired,
                                            'video_url': f'/api/video/{session_id}',
                                            'frame_preview': job.get('frame_preview')})
             if path.startswith('/api/frame/'):
