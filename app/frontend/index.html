@@ -97,6 +97,25 @@
             <button id="repair-merge" type="button" class="repair-primary">合并轨迹</button>
             <p class="muted">曾同时出现的轨迹不能合并。合并后，未观察到的区间默认隐藏。</p>
             <div class="divider"></div>
+            <h3 class="repair-heading">仅修复一段轨迹</h3>
+            <p class="muted">先选择出错的首尾检查点。只移动这段的实际观测框，不改其他主体。</p>
+            <label for="segment-start">开始检查点（含）</label>
+            <div class="repair-row">
+              <select id="segment-start" aria-label="开始检查点"></select>
+              <button id="segment-start-view" type="button">查看</button>
+            </div>
+            <label for="segment-end">结束检查点（含）</label>
+            <div class="repair-row">
+              <select id="segment-end" aria-label="结束检查点"></select>
+              <button id="segment-end-view" type="button">查看</button>
+            </div>
+            <label for="segment-target">这段轨迹应该属于</label>
+            <select id="segment-target" aria-label="分段归属"></select>
+            <p id="segment-info" class="muted" aria-live="polite">选择首尾检查点。</p>
+            <label class="repair-confirm"><input id="segment-confirm" type="checkbox"> 我已查看并确认这段的归属</label>
+            <button id="segment-apply" type="button" class="repair-primary">拆分或重接这段</button>
+            <p class="muted">新主体默认无文字；重接沿用目标主体的文字与样式。分段以实际检查点为边界；不确定的空白默认隐藏，可撤销。</p>
+            <div class="divider"></div>
             <label for="repair-gap">修复空白区间</label>
             <div class="repair-row">
               <select id="repair-gap" aria-label="空白区间"></select>

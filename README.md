@@ -9,7 +9,7 @@
 - 基础版 **v17 + 推荐器 v1** 是本机默认；v41 是可主动选择的实验版，不是已全面验收的升级。
 - 支持 MP4/MOV 上传、主体推荐、实时文字跟随预览、360° 位置拖动、字号及颜色、透明背景、逐主体关键帧修正。
 - 本机开发版支持多主体独立设置和同时导出；四段真实视频完成实际导出验证，但不表示每个检测框和轨迹都准确。
-- 新增轨迹断裂修复候审版：确认同一主体后合并编号；对短暂缺失可选择隐藏或坐标插值，支持撤销、保留文字样式及修正关键帧。原 Mac/OpenCV 的 14 项测试及 Safari 真实篮球修框/导出已验证；真实双犬身份切换仍需按时间段拆分与重接，不自动重新识别主体。
+- 本机候审版支持整轨合并、按实际检查点拆分/重接、遮挡隐藏及短暂插值；Mac/OpenCV 20 项自动化测试、真实浏览器操作及篮球、草地双犬、冲浪成片验证通过。不自动重新识别主体，不表示模型身份错误已全解决。
 - 公开网站采用预计算案例，不在服务器上运行 PyTorch；下载包本机运行。线上部署分支与本仓库研发主分支独立。
 
 ## 快速运行
@@ -23,7 +23,7 @@ pip install -r requirements.txt
 python server.py
 ```
 
-打开 <http://127.0.0.1:8765>。Windows 可使用 `release/start-windows.bat` 或按 [安装说明](release/README_FOR_VISITORS.md) 操作（Windows 实机尚未验证）。首次使用可能下载 TorchVision 官方检测权重。上传 MP4/MOV（小于 300 MB），选择一个或多个主体，为各自填写文字并调整样式，预览或暂停后修正关键帧；在“修复断裂轨迹”中合并同一物体的编号、明确选择隐藏或补齐空白，最后导出 MP4。当前导出最长边 1080 px、最多 20 条文字轨迹、无音轨。未填写文字的轨迹不参与合成。
+打开 <http://127.0.0.1:8765>。Windows 可使用 `release/start-windows.bat` 或按 [安装说明](release/README_FOR_VISITORS.md) 操作（Windows 实机尚未验证）。首次使用可能下载 TorchVision 官方检测权重。上传 MP4/MOV（小于 300 MB），选择一个或多个主体，为各自填写文字并调整样式，预览或暂停后修正关键帧；在“修复断裂轨迹”中合并同一物体的编号、拆分/重接其部分检查点、明确选择隐藏或补齐空白，最后导出 MP4。当前导出最长边 1080 px、最多 20 条文字轨迹、无音轨。未填写文字的轨迹不参与合成。
 
 v41 额外需要官方 Mask R-CNN v2、OpenCV Zoo YuNet 2023mar 权重；默认从 Downloads 查找，也可设置 `VIDEO_V41_MASK_MODEL`、`VIDEO_V41_FACE_MODEL`。缺失时仍可使用基础版。详见 [技术边界](docs/technical_boundaries.md)。
 
@@ -53,7 +53,7 @@ v41 额外需要官方 Mask R-CNN v2、OpenCV Zoo YuNet 2023mar 权重；默认�
 | [04 本机 MVP](research/phase_04_local_mvp/README.md) | Day 13：上传、交互预览、文字跟随与导出 |
 | [05 多检测器融合](research/phase_05_detector_fusion/README.md) | 2026-12-20–23：v18–v41、故障归因与成本复盘 |
 | [06 公开展示](research/phase_06_public_showcase/README.md) | 2026-12-25–27：推广视频、网站、下载包 |
-| [07 产品编辑闭环](research/phase_07_editing_workflow/README.md) | 2026-12-27–28：关键帧、多主体及后续性能方案 |
+| [07 产品编辑闭环](research/phase_07_editing_workflow/README.md) | 2026-12-27–29：关键帧、多主体、分段轨迹修复及后续性能方案 |
 
 阶段是工作主题而非互斥时间区间；同一时期可能有并行工作。历史日编号、原脚本名及 Git 历史仍保留。研究档案不是现行运行入口。
 
@@ -64,4 +64,4 @@ python -m unittest discover -s tests
 python release/build_release.py
 ```
 
-当前优先级是**减少用户手动修正次数，而不是让模型永远正确**。已实现可控的轨迹断裂回接，已进行 [Mac 实机验收](research/phase_07_editing_workflow/evidence/2026-12-28_track_repair_native_validation.md)，下一步优先解决按时间段拆分/重接，再验证低分辨率代理与原片高清导出；只有故障归因证明模型改进有净收益时才增加训练成本。见 [研发路线](docs/roadmap.md) 和 [Issue #1](https://github.com/926eridanusliu/video-subject-tracker/issues/1)。
+当前优先级是**减少用户手动修正次数，而不是让模型永远正确**。已实现可控的轨迹断裂回接，已进行 [Mac 实机验收](research/phase_07_editing_workflow/evidence/2026-12-28_track_repair_native_validation.md)，并完成 [按区间拆分/重接的真实验证](research/phase_07_editing_workflow/evidence/2026-12-29_segment_repair.md)，下一步优先验证低分辨率代理与原片高清导出；只有故障归因证明模型改进有净收益时才增加训练成本。见 [研发路线](docs/roadmap.md) 和 [Issue #1](https://github.com/926eridanusliu/video-subject-tracker/issues/1)。

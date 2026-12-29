@@ -239,7 +239,9 @@ def render_video_multi(source: Path, timeline: Path, output: Path, layers: list[
     return dict(frames=count, labeled_frames=drawn, fps=fps, width=out_w, height=out_h,
                 has_audio=False, track_count=len(details), label_instances=sum(counts),
                 tracks=details, manual_keyframes=sum(d['manual_keyframes'] for d in details),
-                repair_merges=len((repair_plan or {}).get('merges', [])),
+                repair_merges=len((repair_plan or {}).get('merges', []))+sum(op['kind']=='merge' for op in (repair_plan or {}).get('operations', [])),
+                repair_splits=sum(op['kind']=='split' for op in (repair_plan or {}).get('operations', [])),
+                repair_reconnects=sum(op['kind']=='reconnect' for op in (repair_plan or {}).get('operations', [])),
                 repair_gaps=len((repair_plan or {}).get('gaps', [])))
 
 

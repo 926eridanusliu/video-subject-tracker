@@ -47,11 +47,13 @@ const correction = new KeyframeCorrections.Editor({
 const repairUI = {root:$('repair-controls'),fields:$('repair-fields'),current:$('repair-current'),
   target:$('repair-target'),inspect:$('repair-inspect'),style:$('repair-style'),confirm:$('repair-confirm'),
   merge:$('repair-merge'),gap:$('repair-gap'),gapInspect:$('repair-gap-inspect'),gapInfo:$('repair-gap-info'),
-  hide:$('repair-hide'),fill:$('repair-fill'),undo:$('repair-undo'),reset:$('repair-reset'),status:$('repair-status')};
-let rawRepairData = null, repairHistory = [], repairBusy = false, repairUIRows = null, repairUITrack = null;
+  hide:$('repair-hide'),fill:$('repair-fill'),undo:$('repair-undo'),reset:$('repair-reset'),status:$('repair-status'),
+  start:$('segment-start'),end:$('segment-end'),startView:$('segment-start-view'),endView:$('segment-end-view'),
+  segmentTarget:$('segment-target'),segmentConfirm:$('segment-confirm'),segmentApply:$('segment-apply'),segmentInfo:$('segment-info')};
+let rawRepairData = null, repairHistory = [], repairBusy = false, repairUIRows = null, repairUITrack = null, segmentOptionsKey = null;
 const repairData = () => ({timeline:session.timeline,tracks:session.tracks,gaps:session.gaps||[],
   repair_plan:session.repair_plan||{merges:[],gaps:[]}});
-const hasRepair = () => !!((session?.repair_plan?.merges.length||0)+(session?.repair_plan?.gaps.length||0));
+const hasRepair = () => !!((session?.repair_plan?.merges?.length||0)+(session?.repair_plan?.gaps?.length||0)+(session?.repair_plan?.operations?.length||0));
 const repairStorageKey = () => 'video_follow_track_repair_v1:'+session.id;
 const originalCorrectionKey = () => 'video_manual_keyframes_v1:local-'+session.id;
 const cloned = x => JSON.parse(JSON.stringify(x));
@@ -97,12 +99,57 @@ function putLayer(id, saved){
   layers.delete(id);
   if(saved)layers.set(id,{...freshLayer(),...saved,style:{...saved.style}});
 }
+function segmentRange(){
+  if(!repairUI.start.value||!repairUI.end.value)return null;
+  const start=Number(repairUI.start.value),end=Number(repairUI.end.value);
+  if(!Number.isInteger(start)||!Number.isInteger(end)||start>end)return null;
+  const rows=session.timeline.filter(r=>r.frame>=start&&r.frame<=end);
+  if(!rows.length||!rows[0].boxes[chosen]||!rows[rows.length-1].boxes[chosen])return null;
+  const actual=rows.filter(r=>r.boxes[chosen]&&!r.repair_interpolated?.includes(chosen));
+  return {start,end,rows,actual};
+}
+function newSegmentId(){
+  const used=new Set([...(rawRepairData?.tracks||[]).map(t=>t.id),...session.tracks.map(t=>t.id),
+    ...(session.repair_plan.operations||[]).filter(o=>o.kind==='split').map(o=>o.target)]);
+  let i=1;while(used.has('S'+String(i).padStart(3,'0')))i++;
+  return 'S'+String(i).padStart(3,'0');
+}
+function refreshSegment(blocked){
+  const range=segmentRange();
+  const key=JSON.stringify([chosen,range?.start,range?.end,session.tracks.map(t=>t.id)]);
+  if(segmentOptionsKey!==key){
+    segmentOptionsKey=key;const old=repairUI.segmentTarget.value;
+    repairUI.segmentTarget.replaceChildren(new Option('请选择归属',''));
+    if(range){
+      const outside=session.timeline.some(r=>r.boxes[chosen]&&!r.repair_interpolated?.includes(chosen)&&(r.frame<range.start||r.frame>range.end));
+      const split=new Option('拆分为新主体（独立文字）','new');split.disabled=!outside;repairUI.segmentTarget.append(split);
+      for(const t of session.tracks.filter(t=>t.id!==chosen)){
+        const overlap=range.rows.some(r=>r.boxes[t.id]);
+        const o=new Option(t.id+(overlap?' · 区间已有框':''),t.id);o.disabled=overlap;repairUI.segmentTarget.append(o);
+      }
+    }
+    if([...repairUI.segmentTarget.options].some(o=>o.value===old&&!o.disabled))repairUI.segmentTarget.value=old;
+    repairUI.segmentConfirm.checked=false;
+  }
+  const dest=repairUI.segmentTarget.value;
+  const validDest=[...repairUI.segmentTarget.options].some(o=>o.value===dest&&dest&&!o.disabled);
+  repairUI.startView.disabled=blocked||!repairUI.start.value;
+  repairUI.endView.disabled=blocked||!repairUI.end.value;
+  repairUI.segmentTarget.disabled=blocked||!range;
+  repairUI.segmentConfirm.disabled=blocked||!range||!validDest;
+  repairUI.segmentApply.disabled=blocked||!range||!validDest||!repairUI.segmentConfirm.checked;
+  repairUI.segmentApply.textContent=dest==='new'?'拆出新主体':validDest?'重接到 '+dest:'拆分或重接这段';
+  repairUI.segmentInfo.textContent=range?
+    ((range.start/session.fps).toFixed(2)+'–'+(range.end/session.fps).toFixed(2)+'s · '+range.actual.length+' 个实际检查点'+
+    (dest==='new'?' · 新主体不复制文字':validDest?' · 保留 '+dest+' 的文字与样式':'')):
+    '请选择先于或等于结束点的开始检查点；首尾必须是实际可见框。';
+}
 function refreshRepair(){
   if(!session)return;
   if(repairUIRows!==session.timeline||repairUITrack!==chosen){
     repairUIRows=session.timeline;repairUITrack=chosen;
     const t=session.tracks.find(x=>x.id===chosen);
-    repairUI.current.textContent=t?('当前主体 '+t.id+((t.members||[]).length>1?' · 已合并 '+t.members.join(' + '):''))
+    repairUI.current.textContent=t?('当前主体 '+t.id+((t.members||[]).length>1?' · 来源 '+t.members.join(' + '):''))
       :'先选择一个主体。';
     const prevTarget=repairUI.target.value,prevGap=repairUI.gap.value;
     repairUI.target.replaceChildren(new Option('请选择轨迹',''));
@@ -120,6 +167,13 @@ function refreshRepair(){
     if([...repairUI.target.options].some(o=>o.value===prevTarget&&!o.disabled))repairUI.target.value=prevTarget;
     else repairUI.target.value='';
     repairUI.confirm.checked=false;
+    segmentOptionsKey=null;
+    for(const el of [repairUI.start,repairUI.end]){
+      el.replaceChildren(new Option('请选择检查点',''));
+      for(const row of session.timeline.filter(r=>r.boxes[chosen]&&!r.repair_interpolated?.includes(chosen)))
+        el.append(new Option((row.frame/session.fps).toFixed(2)+'s · 帧 '+row.frame,String(row.frame)));
+    }
+    repairUI.segmentTarget.value='';repairUI.segmentConfirm.checked=false;
     repairUI.style.value=layers.get(chosen)?.text.trim()?'keep':'join';
     repairUI.gap.replaceChildren(new Option('请选择空白区间',''));
     for(const gap of (session.gaps||[]).filter(g=>g.track_id===chosen)){
@@ -131,6 +185,7 @@ function refreshRepair(){
   }
   const blocked=repairBusy||exportBusy||!!correction.draft;
   repairUI.fields.disabled=blocked||!chosen;
+  refreshSegment(blocked||!chosen);
   const target=repairUI.target.value;
   repairUI.inspect.disabled=blocked||!target;
   repairUI.merge.disabled=blocked||!target||!repairUI.confirm.checked;
@@ -143,7 +198,7 @@ function refreshRepair(){
   repairUI.gapInfo.textContent=gap?(
     '两端相隔 '+gap.seconds.toFixed(2)+' 秒 · '+gap.missing_checkpoints+' 个缺失检查点 · '+
     (gap.mode==='interpolate'?'已使用插值框':gap.mode==='hide'?'空白区间隐藏':'按原始检查点隐藏')+
-    (gap.fillable?'':' · 超过短暂补齐上限')):'请选择当前主体前后都可见的空白区间。';
+    (gap.fillable?'':' · '+(gap.blocked_reason||'超过短暂补齐上限'))):'请选择当前主体前后都可见的空白区间。';
 }
 repairUI.target.addEventListener('change',()=>{repairUI.confirm.checked=false;repairUI.style.value=layers.get(chosen)?.text.trim()?'keep':'join';refreshRepair();});
 repairUI.confirm.addEventListener('change',refreshRepair);
@@ -169,7 +224,7 @@ function finishRepair(data, nextEdits, nextChosen, affected, layerChanges){
   for(const id of affected)if(layers.get(id)?.text.trim())requestPanel(id);
   updateExportButton();draw();
 }
-async function applyRepair(plan, affected, mutate, message){
+async function applyRepair(plan, affected, mutate, message, nextChosen=chosen, jumpFrame=null){
   if(!session||repairBusy||exportBusy||correction.draft)return;
   const owner=session;
   repairBusy=true;refreshRepair();updateExportButton();correction.sync();repairMessage('正在计算修复…');
@@ -183,10 +238,11 @@ async function applyRepair(plan, affected, mutate, message){
       previous.edits[id]=correction.exportFor(id);
     }
     const nextEdits=cloned(correction.edits),layerChanges={};
-    mutate(nextEdits,layerChanges);
+    mutate(nextEdits,layerChanges,data);
     checkRepairEdits(nextEdits,data);
     repairHistory.push(previous);
-    finishRepair(data,nextEdits,chosen,affected,layerChanges);
+    finishRepair(data,nextEdits,nextChosen,affected,layerChanges);
+    if(jumpFrame!==null){correction.o.pause();seek(jumpFrame/session.fps+1e-7);}
     repairMessage(message);
   }catch(error){if(session===owner)repairMessage('未应用修复：'+error.message);}
   finally{if(session===owner){repairBusy=false;refreshRepair();updateExportButton();correction.sync();draw();}}
@@ -195,7 +251,8 @@ repairUI.merge.addEventListener('click',()=>{
   if(repairUI.merge.disabled)return;
   const keep=chosen, join=repairUI.target.value, styleOwner=repairUI.style.value==='join'?join:keep;
   const plan=cloned(session.repair_plan);
-  plan.merges.push({keep,join});
+  if(plan.operations?.length)plan.operations.push({kind:'merge',keep,join});
+  else plan.merges.push({keep,join});
   for(const gap of plan.gaps)if(gap.track_id===join)gap.track_id=keep;
   applyRepair(plan,[keep,join],(edits,changes)=>{
     edits[keep]=[...(edits[keep]||[]),...(edits[join]||[])].sort((a,b)=>a.frame-b.frame);
@@ -203,6 +260,33 @@ repairUI.merge.addEventListener('click',()=>{
     changes[keep]=snapshotLayer(styleOwner)||{text:'',angle:270,style:defaultStyle(),previousOpacity:92};
     changes[join]=null;
   },join+' 已合并到 '+keep+'。空白区间默认隐藏，文字在主体重新出现时恢复。');
+});
+for(const el of [repairUI.start,repairUI.end]){
+  el.addEventListener('change',()=>{repairUI.segmentConfirm.checked=false;refreshRepair();});
+}
+repairUI.segmentTarget.addEventListener('change',()=>{repairUI.segmentConfirm.checked=false;refreshRepair();});
+repairUI.segmentConfirm.addEventListener('change',refreshRepair);
+for(const [select,view] of [[repairUI.start,repairUI.startView],[repairUI.end,repairUI.endView]]){
+  view.addEventListener('click',()=>{if(select.value&&session){correction.o.pause();seek(Number(select.value)/session.fps+1e-7);}});
+}
+repairUI.segmentApply.addEventListener('click',()=>{
+  if(repairUI.segmentApply.disabled)return;
+  const range=segmentRange();if(!range)return;
+  const source=chosen,split=repairUI.segmentTarget.value==='new';
+  const target=split?newSegmentId():repairUI.segmentTarget.value;
+  const plan=cloned(session.repair_plan);
+  (plan.operations??=[]).push({kind:split?'split':'reconnect',source,target,start_frame:range.start,end_frame:range.end});
+  applyRepair(plan,[source,target],(edits,changes,data)=>{
+    const inside=k=>k.frame>=range.start&&k.frame<=range.end;
+    const moving=(edits[source]||[]).filter(inside);
+    edits[source]=(edits[source]||[]).filter(k=>!inside(k));
+    if(!edits[source].length)delete edits[source];
+    edits[target]=[...(edits[target]||[]),...moving].sort((a,b)=>a.frame-b.frame);
+    if(!edits[target].length)delete edits[target];
+    if(split)changes[target]={text:'',angle:270,style:defaultStyle(),previousOpacity:92};
+    if(!data.tracks.some(t=>t.id===source))changes[source]=null;
+  },split?'已拆出 '+target+'；原主体文字留在剩余轨迹，新主体可独立编辑。':
+    '已将所选区间重接到 '+target+'；目标的原有文字样式与其他主体不变。',target,range.start);
 });
 function setGapMode(mode){
   const gap=currentGap();if(!gap)return;
@@ -224,8 +308,9 @@ repairUI.undo.addEventListener('click',()=>{
   repairMessage('已撤销上一次修复。');
 });
 repairUI.reset.addEventListener('click',()=>{
-  if(repairUI.reset.disabled||!confirm('恢复原始模型轨迹？所有合并、补齐与修复期间的框调整都会撤销，恢复原始保存的关键帧；仍存在的主体保留当前文字样式。'))return;
+  if(repairUI.reset.disabled||!confirm('恢复原始模型轨迹？所有合并、分段重接、拆分、补齐与修复期间的框调整都会撤销，恢复原始保存的关键帧；仍存在的主体保留当前文字样式。'))return;
   setRepairData(rawRepairData);repairHistory=[];
+  for(const id of [...layers.keys()])if(!session.tracks.some(t=>t.id===id))putLayer(id,null);
   if(!session.tracks.some(t=>t.id===chosen))chosen=null;
   correction.configure('local-'+session.id);
   saveRepairState();editChanged();rebuildTrackList();syncEditor();updateExportButton();draw();
@@ -429,9 +514,9 @@ function rebuildTrackList(){
   for (const track of session.tracks) {
     const button = document.createElement('button');
     button.className = 'track'; button.dataset.id = track.id;
-    const title = document.createElement('strong'); title.textContent = `主体 ${track.id}`;
+    const title = document.createElement('strong'); title.textContent = `主体 ${track.id}`+(track.id.startsWith('S')?' · 拆分':'');
     const detail = document.createElement('span');
-    detail.textContent = `${track.first_time.toFixed(1)} 秒首次出现 · ${track.points} 个可见检查点` + (track.interpolated_points?'（含 '+track.interpolated_points+' 个补齐）':'') + ((track.members||[]).length>1?' · 合并 '+track.members.join(' + '):'');
+    detail.textContent = `${track.first_time.toFixed(1)} 秒首次出现 · ${track.points} 个可见检查点` + (track.interpolated_points?'（含 '+track.interpolated_points+' 个补齐）':'') + ((track.members||[]).length>1?' · 来源 '+track.members.join(' + '):'');
     const label=document.createElement('span');label.className='track-label';label.textContent='未添加文字';
     button.append(title, detail, label);
     button.addEventListener('click', () => choose(track.id));

@@ -127,6 +127,9 @@ class TrackRepairTests(unittest.TestCase):
         root=Path(__file__).resolve().parents[1]
         plans=[plan([(A,B)]),plan([(A,B)],[(A,10,30,'interpolate')]),
                plan([(A,B)],[(A,10,30,'hide')])]
+        split={'kind':'split','source':B,'target':'S001','start_frame':30,'end_frame':30}
+        reconnect={'kind':'reconnect','source':'S001','target':A,'start_frame':30,'end_frame':30}
+        plans += [{**plan(), 'operations':[split]}, {**plan(), 'operations':[split,reconnect]}]
         session={'id':'0123456789ab','analysis_version':'v17','fps':FPS,'frames':41,
                  'analysis_width':200,'analysis_height':100,
                  **resolve_repairs(self.rows,None,FPS)}

@@ -76,6 +76,7 @@ canvas.kf-editing{cursor:crosshair!important;touch-action:none}
 .repair-controls {margin: 12px 0; border: 1px solid #c6d7ee; border-radius: 12px; padding: 12px; background: #f5f9ff;}
 .repair-controls summary {cursor:pointer; font-weight: 700; color:#163a87;}
 .repair-controls fieldset {border:0; padding:0; margin:10px 0 0; min-width:0;}
+.repair-heading {font-size:.91rem; margin:8px 0 5px; color:#163a87;}
 .repair-controls legend {font-size: .91rem; font-weight:700; margin-bottom:8px;}
 .repair-controls label {display:block; font-size:.83rem; margin:8px 0 5px;}
 .repair-controls select {width:100%; min-width:0; padding:8px 9px; border:1px solid #b9cce7; border-radius:7px; background:white; color:#163a87; font:inherit;}
