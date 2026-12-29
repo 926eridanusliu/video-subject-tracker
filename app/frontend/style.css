@@ -89,3 +89,5 @@ canvas.kf-editing{cursor:crosshair!important;touch-action:none}
 .repair-actions {display:flex; flex-wrap:wrap; gap:6px;}
 .repair-status {margin:8px 0 0; font-size:.84rem; color:#163a87; overflow-wrap:anywhere;}
 .repair-controls .muted {font-size:.78rem; line-height:1.5; margin:7px 0;}
+
+.file-advice{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid #ADC7F0;background:#EFF6FE;color:#163A87;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5}.file-advice button{border:1px solid #315CC5;border-radius:8px;background:#fff;color:#163A87;padding:7px 11px;font-weight:700}.file-advice button:hover:not(:disabled){background:#DCEBFA}

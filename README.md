@@ -10,6 +10,7 @@
 - 支持 MP4/MOV 上传、主体推荐、实时文字跟随预览、360° 位置拖动、字号及颜色、透明背景、逐主体关键帧修正。
 - 本机开发版支持多主体独立设置和同时导出；四段真实视频完成实际导出验证，但不表示每个检测框和轨迹都准确。
 - 本机候审版支持整轨合并、按实际检查点拆分/重接、遮挡隐藏及短暂插值；Mac/OpenCV 20 项自动化测试、真实浏览器操作及篮球、草地双犬、冲浪成片验证通过。不自动重新识别主体，不表示模型身份错误已全解决。
+- 本机新增原片高清导出、代理分辨率实验与 v41 非降分辨率实验加速；导入高分辨率素材时提供可选的一键建议，原片/标准分析仍为默认。见[性能归因与验证](research/phase_07_editing_workflow/evidence/2026-12-29_performance_diagnosis.md)。
 - 公开网站采用预计算案例，不在服务器上运行 PyTorch；下载包本机运行。线上部署分支与本仓库研发主分支独立。
 
 ## 快速运行
@@ -23,7 +24,7 @@ pip install -r requirements.txt
 python server.py
 ```
 
-打开 <http://127.0.0.1:8765>。Windows 可使用 `release/start-windows.bat` 或按 [安装说明](release/README_FOR_VISITORS.md) 操作（Windows 实机尚未验证）。首次使用可能下载 TorchVision 官方检测权重。上传 MP4/MOV（小于 300 MB），选择一个或多个主体，为各自填写文字并调整样式，预览或暂停后修正关键帧；在“修复断裂轨迹”中合并同一物体的编号、拆分/重接其部分检查点、明确选择隐藏或补齐空白，最后导出 MP4。当前导出最长边 1080 px、最多 20 条文字轨迹、无音轨。未填写文字的轨迹不参与合成。
+打开 <http://127.0.0.1:8765>。Windows 可使用 `release/start-windows.bat` 或按 [安装说明](release/README_FOR_VISITORS.md) 操作（Windows 实机尚未验证）。首次使用可能下载 TorchVision 官方检测权重。上传 MP4/MOV（小于 300 MB），选择一个或多个主体，为各自填写文字并调整样式，预览或暂停后修正关键帧；在“修复断裂轨迹”中合并同一物体的编号、拆分/重接其部分检查点、明确选择隐藏或补齐空白，最后导出 MP4。导出可选标准（最长边 1080 px）或原片分辨率，最多 20 条文字轨迹，暂不保留音轨。未填写文字的轨迹不参与合成。
 
 v41 额外需要官方 Mask R-CNN v2、OpenCV Zoo YuNet 2023mar 权重；默认从 Downloads 查找，也可设置 `VIDEO_V41_MASK_MODEL`、`VIDEO_V41_FACE_MODEL`。缺失时仍可使用基础版。详见 [技术边界](docs/technical_boundaries.md)。
 
@@ -64,4 +65,4 @@ python -m unittest discover -s tests
 python release/build_release.py
 ```
 
-当前优先级是**减少用户手动修正次数，而不是让模型永远正确**。已实现可控的轨迹断裂回接，已进行 [Mac 实机验收](research/phase_07_editing_workflow/evidence/2026-12-28_track_repair_native_validation.md)，并完成 [按区间拆分/重接的真实验证](research/phase_07_editing_workflow/evidence/2026-12-29_segment_repair.md)，下一步优先验证低分辨率代理与原片高清导出；只有故障归因证明模型改进有净收益时才增加训练成本。见 [研发路线](docs/roadmap.md) 和 [Issue #1](https://github.com/926eridanusliu/video-subject-tracker/issues/1)。
+当前优先级是**减少用户手动修正次数，而不是让模型永远正确**。已实现可控的轨迹断裂回接，已进行 [Mac 实机验收](research/phase_07_editing_workflow/evidence/2026-12-28_track_repair_native_validation.md)，并完成 [按区间拆分/重接的真实验证](research/phase_07_editing_workflow/evidence/2026-12-29_segment_repair.md)，已完成[性能归因、实验加速与原片高清导出](research/phase_07_editing_workflow/evidence/2026-12-29_performance_diagnosis.md)，后续验证加速对身份连续性和实际修正次数的影响；只有故障归因证明模型改进有净收益时才增加训练成本。见 [研发路线](docs/roadmap.md) 和 [Issue #1](https://github.com/926eridanusliu/video-subject-tracker/issues/1)。

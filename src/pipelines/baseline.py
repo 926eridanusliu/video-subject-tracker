@@ -34,7 +34,8 @@ HERE = Path(__file__).resolve().parents[2]
 WORK = Path(os.environ.get("EDITORIAL_WORK_ROOT", str(HERE / "data")))
 ROOT = HERE
 sys.path.insert(0, str(ROOT))
-from src.recommendation.visual_features import encode_frame
+from src.pipelines.media import black_fraction
+from src.recommendation.visual_features import encode_frame, detect_with_features
 from src.recommendation.ranker import candidate_geometry
 from src.recommendation.editorial_model import EditorialNet
 from src.recommendation.online_decision import output as model_output, overlap
@@ -472,13 +473,13 @@ def causal_history(box, area, width, height, time_s, past):
             max([area] + [x[1] for x in seen]), 1.0]
 
 
-def feature_data(detector, weights, frame, items, time_s, past):
+def feature_data(detector, weights, frame, items, time_s, past, cached=None):
     image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     width, height = image.size
     boxes = [item["box"] for item in items]
     box_rows = [dict(zip(("x1", "y1", "x2", "y2"), box)) for box in boxes]
     with torch.inference_mode():
-        vectors = encode_frame(detector, weights, image, box_rows)
+        vectors = encode_frame(detector, weights, image, box_rows, cached=cached)
     scene = vectors[-1]
     features = []
     for j, item in enumerate(items):
@@ -616,12 +617,12 @@ def appearance(track, frame):
     return float(np.dot(current, track["signature"]))
 
 
-def visual_carry_similarity(detector, weights, frame, track):
+def visual_carry_similarity(detector, weights, frame, track, cached=None):
     box = track["box"]
     row = dict(zip(("x1", "y1", "x2", "y2"), box))
     image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     with torch.inference_mode():
-        vector = encode_frame(detector, weights, image, [row])[0]
+        vector = encode_frame(detector, weights, image, [row], cached=cached)[0]
     return float(torch.dot(vector, track["visual_signature"]))
 
 
@@ -758,6 +759,11 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
     final_index = frame_count - 1 if until_s is None else min(frame_count - 1, int(math.floor(until_s * fps + 1e-8)))
     schedule = checkpoints(fps, frame_count, interval_s, final_index)
     torch.set_num_threads(4)
+    opencv_threads = int(os.environ.get("VIDEO_OPENCV_THREADS", "0"))
+    if opencv_threads < 0:
+        raise ValueError("VIDEO_OPENCV_THREADS must be nonnegative")
+    if opencv_threads:
+        cv2.setNumThreads(opencv_threads)
     cv2.setRNGSeed(RULES["opencv_rng_seed"])
     checkpoint = torch.load(weights_path, map_location="cpu", weights_only=False)
     net = EditorialNet().eval()
@@ -765,7 +771,11 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
     weights = FasterRCNN_MobileNet_V3_Large_FPN_Weights.DEFAULT
     detector = fasterrcnn_mobilenet_v3_large_fpn(weights=weights).eval().cpu()
     detector.requires_grad_(False)
+    reuse_backbone = os.environ.get("VIDEO_REUSE_BACKBONE", "0") == "1"
     version = {
+        "reuse_backbone": reuse_backbone,
+        "opencv_threads_requested": opencv_threads or None,
+        "opencv_threads_reported": cv2.getNumThreads(),
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "source_video": str(video), "source_sha256": source_hash,
         "source_fps": fps, "source_frame_count": frame_count,
@@ -819,7 +829,7 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                         timeline_writer.writerow(row)
                     break
                 frame = resize(original)
-                near_black = float((frame.max(axis=2) < 8).mean()) > RULES["near_black_fraction_min"]
+                near_black = black_fraction(frame) > RULES["near_black_fraction_min"]
                 if near_black:
                     for track in tracks:
                         if track["alive"]:
@@ -843,6 +853,7 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                 if frame_index not in schedule:
                     continue
                 time_s = frame_index / fps
+                cached_features = None
                 error = ""
                 init_errors = []
                 raw_model_selected_ids = []
@@ -853,9 +864,13 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                     else:
                         image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
                         with torch.inference_mode():
-                            pred = detector([weights.transforms()(image)])[0]
+                            tensor = weights.transforms()(image)
+                            if reuse_backbone:
+                                pred, cached_features = detect_with_features(detector, tensor)
+                            else:
+                                pred = detector([tensor])[0]
                         items = proposals(pred, frame, detector, weights.transforms()(image), weights, tracks)
-                        data = feature_data(detector, weights, frame, items, time_s, past)
+                        data = feature_data(detector, weights, frame, items, time_s, past, cached=cached_features)
                         scores, branch_scores = model_scores(net, data)
                         for item, score in zip(items, scores):
                             item["editorial_score"] = float(score)
@@ -1086,7 +1101,7 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                                  overlap(track["last_verified_box"], item["box"]) >= .1)
                                 and identity_conflict(track, item, data) for item in items)
                             if (not competing_identity and
-                                    visual_carry_similarity(detector, weights, frame, track)
+                                    visual_carry_similarity(detector, weights, frame, track, cached=cached_features)
                                     >= RULES["carry_visual_similarity_min"]):
                                 carry_ids.append(track["id"])
                     hidden_ids = [tid for tid in hidden_ids if tid not in carry_ids]

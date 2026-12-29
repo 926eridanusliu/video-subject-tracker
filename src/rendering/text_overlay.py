@@ -11,6 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from src.pipelines.media import analysis_dimensions
 from src.tracking.keyframes import box_at, corrected_anchors, track_anchors, validate_keyframes
 from src.tracking.repair import resolve_repairs
 
@@ -76,18 +77,18 @@ def validate_style(value: dict | None = None) -> dict:
             'legacy_outline': False}
 
 
-def output_dimensions(width: int, height: int, max_side: int = 1080) -> tuple[int, int]:
-    scale = min(1., max_side / max(width, height))
+def output_dimensions(width: int, height: int, max_side: int | None = 1080) -> tuple[int, int]:
+    scale = 1. if max_side is None else min(1., max_side / max(width, height))
     return (max(2, round(width * scale) // 2 * 2), max(2, round(height * scale) // 2 * 2))
 
 
-def make_panel(text: str, width: int, height: int, style: dict | None = None) -> np.ndarray:
+def make_panel(text: str, width: int, height: int, style: dict | None = None, pixel_scale: tuple[float, float] = (1., 1.)) -> np.ndarray:
     style = validate_style(style)
     font_path = next((p for p in FONT_PATHS if p.exists()), None)
     if font_path is None:
         raise FileNotFoundError('缺少可用的中英文字体')
     size = style['font_size'] or max(20, min(44, round(min(width, height) * .055)))
-    # The same RGBA bitmap is served to the editor and composited into exports.
+    # The reference RGBA bitmap is shared by the editor and standard export.
     # Fit long text within the actual exported frame without horizontal distortion.
     while True:
         font = ImageFont.truetype(str(font_path), size)
@@ -102,12 +103,22 @@ def make_panel(text: str, width: int, height: int, style: dict | None = None) ->
         if size <= 16:
             raise ValueError('文字太长或视频太小，请缩短文字后再导出')
         size = max(16, size - 2)
+    # Fit at the same reference size as the preview, then rasterize the text
+    # again at native resolution. Do not upscale the reference bitmap.
+    sx, sy = pixel_scale
+    base_h = panel_h
+    panel_w, panel_h = round(panel_w * sx), round(panel_h * sy)
+    if (sx, sy) != (1., 1.):
+        font = ImageFont.truetype(str(font_path), max(1, round(size * min(sx, sy))))
+        bounds = ImageDraw.Draw(Image.new('RGB', (1, 1))).textbbox((0, 0), text, font=font)
+        pad_x = (panel_w - (bounds[2] - bounds[0])) // 2
+        pad_y = (panel_h - (bounds[3] - bounds[1])) // 2
     opacity = round(style['background_opacity'] * 255 / 100)
     image = Image.new('RGBA', (panel_w, panel_h), (0, 0, 0, 0))
     if opacity:
         ImageDraw.Draw(image).rounded_rectangle((0, 0, panel_w - 1, panel_h - 1),
-            radius=min(12, panel_h // 3), fill=style['background_color'] + f'{opacity:02X}',
-            outline=(240, 198, 69, 240) if style['legacy_outline'] else None, width=2)
+            radius=round(min(12, base_h // 3) * min(sx, sy)), fill=style['background_color'] + f'{opacity:02X}',
+            outline=(240, 198, 69, 240) if style['legacy_outline'] else None, width=max(1, round(2 * min(sx, sy))))
     # Composite the antialiased text separately; the background can be 0% opaque.
     glyph = Image.new('RGBA', image.size)
     ImageDraw.Draw(glyph).text((pad_x - bounds[0], pad_y - bounds[1]), text,
@@ -115,13 +126,14 @@ def make_panel(text: str, width: int, height: int, style: dict | None = None) ->
     return np.asarray(Image.alpha_composite(image, glyph))
 
 
-def panel_position(box: list[float], scale: float, frame_size: tuple[int, int],
+def panel_position(box: list[float], scale: float | tuple[float, float], frame_size: tuple[int, int],
                    panel_size: tuple[int, int], angle: float) -> tuple[int, int]:
     """Place a text panel on a circular orbit around the selected box."""
     width, height = frame_size
     pw, ph = panel_size
-    cx, cy = (box[0] + box[2]) * .5 * scale, (box[1] + box[3]) * .5 * scale
-    bw, bh = (box[2] - box[0]) * scale, (box[3] - box[1]) * scale
+    sx, sy = (scale, scale) if isinstance(scale, (int, float)) else scale
+    cx, cy = (box[0] + box[2]) * .5 * sx, (box[1] + box[3]) * .5 * sy
+    bw, bh = (box[2] - box[0]) * sx, (box[3] - box[1]) * sy
     radius = max(bw, bh) / 2 + math.hypot(pw, ph) / 2 + max(8, min(width, height) * .015)
     radians = math.radians(angle)
     left = round(cx + math.cos(radians) * radius - pw / 2)
@@ -135,6 +147,11 @@ def overlay_panel(frame: np.ndarray, panel: np.ndarray, box: list[float],
     height, width = frame.shape[:2]
     ph, pw = panel.shape[:2]
     left, y = panel_position(box, scale, (width, height), (pw, ph), angle)
+    composite_panel(frame, panel, left, y)
+
+
+def composite_panel(frame, panel, left, y):
+    ph, pw = panel.shape[:2]
     region = frame[y:y + ph, left:left + pw]
     alpha = panel[:, :, 3:4].astype(np.float32) / 255
     rgb = panel[:, :, :3][:, :, ::-1]
@@ -170,7 +187,7 @@ def validate_layers(value, rows, frame_count, width, height):
 
 
 def render_video_multi(source: Path, timeline: Path, output: Path, layers: list[dict],
-                       progress=None, max_side: int = 1080, repair_plan=None) -> dict:
+                       progress=None, max_side: int | None = 1080, repair_plan=None) -> dict:
     """Composite independent labels in list order, decoding and encoding only once."""
     rows = read_timeline(timeline)
     cap = cv2.VideoCapture(str(source))
@@ -184,22 +201,21 @@ def render_video_multi(source: Path, timeline: Path, output: Path, layers: list[
     if not fps or not source_w or not source_h or not count:
         cap.release()
         raise ValueError('视频帧率或尺寸无效')
-    analysis_scale = min(1., 960 / max(source_w, source_h))
-    analysis_w = round(source_w * analysis_scale)
-    analysis_h = round(source_h * analysis_scale)
+    analysis_w, analysis_h = analysis_dimensions(source_w, source_h)
     out_w, out_h = output_dimensions(source_w, source_h, max_side)
-    xy_scale = out_w / analysis_w
-    if abs(out_h / analysis_h - xy_scale) > .005:
-        cap.release()
-        raise ValueError('推理坐标与导出尺寸不一致')
+    ref_w, ref_h = output_dimensions(source_w, source_h)
+    xy_scale = (ref_w / analysis_w, ref_h / analysis_h)
+    native_scale = (out_w / ref_w, out_h / ref_h)
     prepared = []
     try:
         if repair_plan:
             rows = resolve_repairs(rows, repair_plan, fps)['timeline']
         for layer in validate_layers(layers, rows, count, analysis_w, analysis_h):
             anchors = corrected_anchors(rows, layer['track_id'], layer['keyframes'])
-            panel = make_panel(layer['text'], out_w, out_h, layer['style'])
-            prepared.append((layer, anchors, [f for f, _ in anchors], panel))
+            reference = make_panel(layer['text'], ref_w, ref_h, layer['style'])
+            panel = reference if native_scale == (1., 1.) else make_panel(
+                layer['text'], ref_w, ref_h, layer['style'], pixel_scale=native_scale)
+            prepared.append((layer, anchors, [f for f, _ in anchors], panel, reference.shape[1::-1]))
     except Exception:
         cap.release()
         raise
@@ -219,10 +235,13 @@ def render_video_multi(source: Path, timeline: Path, output: Path, layers: list[
             if (out_w, out_h) != (source_w, source_h):
                 frame = cv2.resize(frame, (out_w, out_h), interpolation=cv2.INTER_AREA)
             has_label = False
-            for i, (layer, anchors, anchor_frames, panel) in enumerate(prepared):
+            for i, (layer, anchors, anchor_frames, panel, ref_size) in enumerate(prepared):
                 box = box_at(anchors, anchor_frames, index)
                 if box is not None:
-                    overlay_panel(frame, panel, box, xy_scale, layer['angle'])
+                    left, top = panel_position(box, xy_scale, (ref_w, ref_h), ref_size, layer['angle'])
+                    left = min(out_w - panel.shape[1], round(left * native_scale[0]))
+                    top = min(out_h - panel.shape[0], round(top * native_scale[1]))
+                    composite_panel(frame, panel, left, top)
                     counts[i] += 1
                     has_label = True
             drawn += int(has_label)
@@ -235,7 +254,7 @@ def render_video_multi(source: Path, timeline: Path, output: Path, layers: list[
     details = [dict(track_id=layer['track_id'], labeled_frames=n,
                     angle_degrees=layer['angle'], style=validate_style(layer['style']),
                     manual_keyframes=len(layer['keyframes']))
-               for (layer, _, _, _), n in zip(prepared, counts)]
+               for (layer, _, _, _, _), n in zip(prepared, counts)]
     return dict(frames=count, labeled_frames=drawn, fps=fps, width=out_w, height=out_h,
                 has_audio=False, track_count=len(details), label_instances=sum(counts),
                 tracks=details, manual_keyframes=sum(d['manual_keyframes'] for d in details),

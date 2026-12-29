@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const demoId = location.pathname.match(/^\/demo\/([a-f0-9]{12})$/)?.[1] || null;
 document.body.classList.toggle('demo-mode', !!demoId);
-const ui = {file:$('file'),filename:$('filename'),engine:$('analysis-version'),versionNote:$('version-note'),resultVersion:$('result-version'),
+const ui = {file:$('file'),filename:$('filename'),fileAdvice:$('file-advice'),adviceText:$('file-advice-text'),useRecommendedMode:$('use-recommended-mode'),engine:$('analysis-version'),mode:$('analysis-mode'),performance:$('performance-mode'),quality:$('export-quality'),versionNote:$('version-note'),resultVersion:$('result-version'),
   analyze:$('analyze'),status:$('status'),workspace:$('workspace'),demos:$('demos'),
   detailTitle:$('detail-title'),detailCategory:$('detail-category'),detailDescription:$('detail-description'),demoPreviewGuide:$('demo-preview-guide'),
   video:$('video'),image:$('mov-frame'),canvas:$('overlay'),play:$('play'),scrubber:$('scrubber'),duration:$('duration'),tracks:$('tracks'),checkpoints:$('checkpoints'),time:$('time-label'),
@@ -362,7 +362,7 @@ function syncEditor() {
   styleUI.size.value=style.font_size;styleUI.text.value=style.text_color;
   styleUI.bg.value=style.background_color;styleUI.opacity.value=style.background_opacity;
   updateStyleIndicators();
-  styleUI.note.textContent=layer?.note||'字号按导出分辨率计算；长文字自动适应画面。';
+  styleUI.note.textContent=layer?.note||'字号按画面相对大小计算；高清导出会重新渲染文字。';
   ui.selection.textContent=layer ? `正在编辑 ${chosen} · 其他主体的文字会保留` : '尚未选择主体';
   $('active-track-title').textContent=layer ? `${chosen} 的文字` : '要显示的文字';
   updateLayerRows();
@@ -456,16 +456,70 @@ function movTick(now) {
   else requestAnimationFrame(movTick);
 }
 
+let fileProbeToken=0, fileDimensions=null, v41Available=false;
+const isHighResolution=(width,height)=>Math.max(width,height)>=2160;
+function updateFileAdvice(){
+  if(!fileDimensions)return;
+  const {width,height}=fileDimensions, high=isHighResolution(width,height);
+  ui.fileAdvice.classList.remove('hidden');
+  const fastChosen=ui.engine.value==='v41'&&ui.mode.value==='original'&&ui.performance.value==='fast';
+  ui.useRecommendedMode.classList.toggle('hidden',!high||!v41Available||fastChosen);
+  ui.adviceText.textContent=high
+    ? `${width} × ${height} · 高分辨率视频。${v41Available?(fastChosen?'已选原片 + 实验加速，可随时切回标准。':'可试用原片 + 实验加速，不降低分析分辨率。'):'当前缺少 v41 模型文件，可继续使用基础版原片分析。'}`
+    : `${width} × ${height} · 原片分析即可；如需，也可以手动切换实验加速。`;
+}
+function syncPerformanceChoice(){
+  ui.performance.disabled=ui.engine.value!=='v41';
+  if(ui.performance.disabled)ui.performance.value='standard';
+  updateFileAdvice();
+}
+ui.engine.addEventListener('change',syncPerformanceChoice);
+ui.mode.addEventListener('change',updateFileAdvice);
+ui.performance.addEventListener('change',updateFileAdvice);
+ui.useRecommendedMode.addEventListener('click',()=>{
+  if(!v41Available||!fileDimensions||!isHighResolution(fileDimensions.width,fileDimensions.height))return;
+  ui.engine.value='v41';ui.mode.value='original';ui.performance.value='fast';
+  syncPerformanceChoice();
+});
+function probeFileDimensions(file){
+  const token=++fileProbeToken;
+  fileDimensions=null;
+  ui.fileAdvice.classList.add('hidden');
+  ui.useRecommendedMode.classList.add('hidden');
+  if(!file)return;
+  ui.fileAdvice.classList.remove('hidden');
+  ui.adviceText.textContent='正在读取视频分辨率…';
+  const probe=document.createElement('video');
+  let url, timer, finished=false;
+  function finish(width,height){
+    if(finished)return;finished=true;
+    clearTimeout(timer);
+    probe.removeAttribute('src');probe.load();
+    if(url)URL.revokeObjectURL(url);
+    if(token!==fileProbeToken)return;
+    if(width>0&&height>0){fileDimensions={width,height};updateFileAdvice();}
+    else ui.adviceText.textContent='浏览器暂无法读取视频尺寸（例如某些 MOV），仍可手动选择模式后分析。';
+  }
+  try{
+    url=URL.createObjectURL(file);probe.preload='metadata';probe.muted=true;
+    probe.onloadedmetadata=()=>finish(probe.videoWidth,probe.videoHeight);
+    probe.onerror=()=>finish(0,0);
+    timer=setTimeout(()=>finish(0,0),5000);
+    probe.src=url;
+  }catch{finish(0,0);}
+}
+
 ui.file.addEventListener('change', () => {
   const file = ui.file.files[0];
   ui.filename.textContent = file ? file.name : '尚未选择文件';
   ui.analyze.disabled = !file;
+  probeFileDimensions(file);
 });
 
 ui.analyze.addEventListener('click', async () => {
   const file = ui.file.files[0];
   if (!file||repairBusy) return;
-  const version = ui.engine.value;
+  const version = ui.engine.value,mode=ui.mode.value,performance=version==='v41'?ui.performance.value:'standard';
   if(correction.draft)correction.cancel();
   session = null; chosen = null; clearLayers(); editChanged();
   ui.workspace.classList.add('hidden');
@@ -474,19 +528,19 @@ ui.analyze.addEventListener('click', async () => {
   try {
     status(`正在接收 ${file.name}，将使用 ${version === 'v41' ? '实验版 v41' : '基础版 v17'}…`);
     const start = await json('/api/upload', {method:'POST', headers:{'Content-Type':'application/octet-stream',
-      'X-File-Name':encodeURIComponent(file.name),'X-Analysis-Version':version},body:file});
+      'X-File-Name':encodeURIComponent(file.name),'X-Analysis-Version':version,'X-Analysis-Mode':mode,'X-Performance-Mode':performance},body:file});
     while (true) {
       const job = await json(`/api/status/${start.job_id}`);
       if (job.state === 'error') throw new Error(job.error || '分析失败');
       if (job.state === 'done') break;
-      status(job.state === 'queued' ? '等待分析…' : job.state === 'preparing_preview' ?
+      status(job.state === 'queued' ? '等待分析…' : job.state === 'preparing_proxy' ? '正在生成并校验低分辨率代理…' : job.state === 'preparing_preview' ?
         '分析完成，正在转换 MOV 预览…' : `正在分析，已完成 ${job.checkpoints_seen || 0} 个检查点…`);
       await wait(950);
     }
     session = await json(`/api/session/${start.job_id}`);
     history.replaceState({}, '', `/?session=${session.id}`);
     await showSession();
-    status(`${session.analysis_version === 'v41' ? '实验版 v41' : '基础版 v17'}分析完成：${session.timeline.length} 个检查点，${session.tracks.length} 条可选轨迹。`);
+    status(`${session.analysis_version === 'v41' ? '实验版 v41' : '基础版 v17'}分析完成：${session.timeline.length} 个检查点，${session.tracks.length} 条可选轨迹。${session.timings?' 耗时 '+session.timings.ready_seconds+' 秒。':''}`);
   } catch(error) {
     status(`无法完成分析：${error.message}`);
   } finally {
@@ -541,9 +595,25 @@ async function showSession() {
   ui.download.classList.add('hidden');
   ui.resultVersion.textContent = session.analysis_version === 'v41' ?
     '当前结果来自实验版 v41；推荐框仍可能漏选、重复或跟错对象。' : session.analysis_version === 'v17' ? '当前结果来自基础版 v17。' : `当前结果来自历史开发版 ${session.analysis_version}；仅供编辑功能演示。`;
+  if(session.performance_mode==='fast')ui.resultVersion.textContent+=' 当前使用实验加速，不降低分析分辨率。';
+  if(session.proxy?.requested==='proxy')ui.resultVersion.textContent += session.proxy.used==='proxy'
+    ? ` 低分辨率代理 ${session.analysis_width}×${session.analysis_height}，生成及校验 ${session.proxy.seconds} 秒；导出从原片渲染。`
+    : ` 已安全回退原片：${session.proxy.reason||'代理不可用'}。`;
+  const standard=session.export_sizes?.standard,original=session.export_sizes?.original;
+  ui.quality.options[0].textContent=standard?`标准 · ${standard.join(' × ')}`:'标准（最长边 1080 px）';
+  ui.quality.options[1].textContent=original?`原片 · ${original.join(' × ')}`:'原片分辨率';
+  ui.quality.value='standard';
   ui.workspace.classList.remove('hidden');
   ui.video.pause(); movPlaying = false; movTime = 0; shownFrame = -1; loadedFrame = -1;
+  let proxyPreviewFallback=false;
   ui.video.onerror = () => {
+    if(!isMov()&&!proxyPreviewFallback&&session.original_video_url&&session.video_url!==session.original_video_url){
+      proxyPreviewFallback=true;
+      ui.video.src=session.original_video_url;
+      ui.video.load();
+      ui.resultVersion.textContent+=' 当前浏览器不支持代理编码，预览改用原片。';
+      return;
+    }
     if (!isMov()) ui.note.textContent = '此浏览器无法播放该视频预览；分析结果仍可在右侧选择并导出。';
   };
   ui.image.classList.toggle('hidden', !isMov());
@@ -667,12 +737,12 @@ function draw() {
     const box = selected.box;
     const ow = panelInfo.output_width, oh = panelInfo.output_height;
     // Position in export-pixel coordinates, then map to preview CSS pixels.
-    const scale = ow / session.analysis_width;
+    const scaleX = ow / session.analysis_width, scaleY = oh / session.analysis_height;
     const sx = width / ow, sy = height / oh;
-    const cx0 = ((box[0] + box[2]) / 2) * scale;
-    const cy0 = ((box[1] + box[3]) / 2) * scale;
-    const bw = (box[2] - box[0]) * scale;
-    const bh = (box[3] - box[1]) * scale;
+    const cx0 = ((box[0] + box[2]) / 2) * scaleX;
+    const cy0 = ((box[1] + box[3]) / 2) * scaleY;
+    const bw = (box[2] - box[0]) * scaleX;
+    const bh = (box[3] - box[1]) * scaleY;
     const pw = panelInfo.panel_width, ph = panelInfo.panel_height;
     const r = Math.max(bw, bh) / 2 + Math.hypot(pw, ph) / 2 + Math.max(8, Math.min(ow, oh) * .015);
     const radians = angle * Math.PI / 180;
@@ -774,19 +844,20 @@ ui.video.addEventListener('timeupdate', () => {
 ui.video.addEventListener('seeked', draw);
 window.addEventListener('resize', draw);
 
+ui.quality.addEventListener('change',editChanged);
 ui.export.addEventListener('click', async () => {
   if(ui.export.disabled)return;
   const owner=session, revision=editRevision, repairPlan=cloned(session.repair_plan);
   const snapshot=included().map(({id,layer})=>({track_id:id,text:layer.text.trim(),angle:layer.angle,style:{...layer.style},keyframes:correction.exportFor(id)}));
   exportBusy=true;updateExportButton();ui.download.classList.add('hidden');
   try {
-    const start=await json('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:owner.id,layers:snapshot,repair_plan:repairPlan})});
+    const start=await json('/api/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:owner.id,layers:snapshot,repair_plan:repairPlan,export_quality:ui.quality.value})});
     while(true){
       const job=await json(`/api/status/${start.job_id}`);
       if(job.state==='error')throw new Error(job.error||'导出失败');
       if(job.state==='done'){
         if(session===owner){
-          ui.exportStatus.textContent=`导出完成：${job.result.track_count} 个主体 · ${job.result.labeled_frames} 帧带文字 · ${job.result.manual_keyframes||0} 个修正关键帧。`;
+          ui.exportStatus.textContent=`导出完成：${job.result.width}×${job.result.height} · ${job.result.track_count} 个主体 · ${job.result.labeled_frames} 帧带文字 · ${job.result.manual_keyframes||0} 个修正关键帧。`;
           ui.download.href=job.download_url;
           if(revision===editRevision)ui.download.classList.remove('hidden');
           else ui.exportStatus.textContent+=' 编辑内容已变化，请重新导出。';
@@ -815,11 +886,13 @@ async function loadEngineAvailability() {
   try {
     const health = await json('/api/health');
     const ready = !!health.experimental_v41_ready;
+    v41Available=ready;updateFileAdvice();
     ui.engine.querySelector('option[value="v41"]').disabled = !ready;
     ui.versionNote.textContent = ready ?
       '实验版 v41 可能处理较慢；仅当前分析使用，基础版仍为默认。' :
       '实验版所需的本机模型文件不齐全，暂时只能使用基础版。';
   } catch {
+    v41Available=false;updateFileAdvice();
     ui.versionNote.textContent = '暂时无法检查实验版，基础版仍可使用。';
   }
 }

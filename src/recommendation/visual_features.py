@@ -72,12 +72,42 @@ def get_frame(path, index):
     return Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
 
 
-def encode_frame(model, weights, image, candidates):
+def detect_with_features(model, tensor):
+    """Run the full-frame detector once and retain its exact ROI backbone maps.
+
+    Temporary hooks only observe the current full-frame forward pass. Tiled
+    detections do not overwrite the returned cache; it is never reused across
+    frames. The model's original forward and postprocessing stay unchanged.
+    """
+    captured = {}
+    def capture_transform(_module, _inputs, output):
+        captured["sizes"] = list(output[0].image_sizes)
+    def capture_backbone(_module, _inputs, output):
+        captured["maps"] = output
+    transform_hook = model.transform.register_forward_hook(capture_transform)
+    backbone_hook = model.backbone.register_forward_hook(capture_backbone)
+    try:
+        prediction = model([tensor])[0]
+    finally:
+        transform_hook.remove()
+        backbone_hook.remove()
+    if "sizes" not in captured or "maps" not in captured:
+        return prediction, None
+    return prediction, (tuple(tensor.shape[-2:]), captured["sizes"], captured["maps"])
+
+
+def encode_frame(model, weights, image, candidates, cached=None):
     original_width, original_height = image.size
-    tensor = weights.transforms()(image)
-    batch, _ = model.transform([tensor], None)
-    new_height, new_width = batch.image_sizes[0]
-    visual_maps = model.backbone(batch.tensors)
+    if cached is None:
+        tensor = weights.transforms()(image)
+        batch, _ = model.transform([tensor], None)
+        image_sizes = batch.image_sizes
+        visual_maps = model.backbone(batch.tensors)
+    else:
+        original_shape, image_sizes, visual_maps = cached
+        if tuple(original_shape) != (original_height, original_width):
+            raise ValueError("Backbone cache does not match frame dimensions")
+    new_height, new_width = image_sizes[0]
     boxes = []
     for row in candidates:
         box = original_box(row)
@@ -86,7 +116,7 @@ def encode_frame(model, weights, image, candidates):
     resized = torch.tensor(boxes, dtype=torch.float32)
     resized[:, (0, 2)] *= new_width / original_width
     resized[:, (1, 3)] *= new_height / original_height
-    pooled = model.roi_heads.box_roi_pool(visual_maps, [resized], batch.image_sizes)
+    pooled = model.roi_heads.box_roi_pool(visual_maps, [resized], image_sizes)
     vectors = F.normalize(model.roi_heads.box_head(pooled), dim=1)
     if not torch.isfinite(vectors).all():
         raise ValueError("Non-finite visual feature")

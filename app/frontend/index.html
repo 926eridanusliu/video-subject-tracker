@@ -44,9 +44,27 @@
           </select>
         </label>
         <span id="version-note" class="version-note">实验版正在检查本机模型文件。</span>
+        <label class="version-choice" for="analysis-mode">分析模式
+          <select id="analysis-mode" aria-describedby="mode-note">
+            <option value="original">原片分析（推荐）</option>
+            <option value="proxy">低分辨率代理（实验）</option>
+          </select>
+        </label>
+        <span id="mode-note" class="version-note">代理最长边 960 px，保留原片用于导出；首次转换可能更慢。</span>
+        <label class="version-choice" for="performance-mode">执行模式
+          <select id="performance-mode" aria-describedby="performance-note" disabled>
+            <option value="standard">标准（默认）</option>
+            <option value="fast">实验加速（仅 v41）</option>
+          </select>
+        </label>
+        <span id="performance-note" class="version-note">加速复用检测特征并调整 OpenCV 线程，不降分析分辨率；轨迹结果可能有差异。</span>
         <label class="file-button" for="file">选择 MP4 / MOV 视频</label>
         <input id="file" type="file" accept="video/mp4,video/quicktime,.mp4,.mov">
         <span id="filename" class="filename">尚未选择文件</span>
+        <div id="file-advice" class="file-advice hidden" role="status" aria-live="polite">
+          <span id="file-advice-text"></span>
+          <button id="use-recommended-mode" type="button" class="hidden">使用实验加速</button>
+        </div>
         <button id="analyze" class="primary" disabled>分析视频</button>
       </div>
       <div id="status" class="status" role="status" aria-live="polite">准备就绪</div>
@@ -147,7 +165,7 @@
           <label class="range-label" for="background-opacity">背景不透明度 <output id="opacity-value">92%</output></label>
           <input id="background-opacity" type="range" min="0" max="100" value="92">
           <label class="transparent-option"><input id="transparent-background" type="checkbox"> 透明背景（仅显示文字）</label>
-          <p id="style-note" class="muted" aria-live="polite">字号按导出分辨率计算；较长文字会自动缩小以适应画面。</p>
+          <p id="style-note" class="muted" aria-live="polite">字号按画面相对大小计算；高清导出会重新渲染文字。</p>
         </fieldset>
         <div class="angle-field">
           <label for="angle">环绕方向 <output id="angle-value" for="angle">270°</output></label>
@@ -155,10 +173,16 @@
           <p>选中主体并输入文字后，直接拖动画面上的文字，沿虚线环选择任意方向。滑杆也可以微调。</p>
         </div>
         <p id="selection" class="selection">尚未选择主体</p>
+        <label class="version-choice" for="export-quality">导出分辨率
+          <select id="export-quality">
+            <option value="standard">标准（最长边 1080 px）</option>
+            <option value="original">原片分辨率</option>
+          </select>
+        </label>
         <button id="export" class="primary wide" disabled>导出跟随视频</button>
         <p id="export-status" class="muted" role="status" aria-live="polite"></p>
         <a id="download" class="download hidden" download="text_follow.mp4">下载 MP4 ↗</a>
-        <p class="fine-print">所有已添加文字的主体会合成到同一个 MP4。导出最长边不超过 1080 像素；文字位置由检查点、轨迹修复与手动修正关键帧共同决定，隐藏主体时不显示。导出的 MP4 暂不保留音轨。</p>
+        <p class="fine-print">所有已添加文字的主体会合成到同一个 MP4。标准与高清均从原片渲染，不放大代理；奇数尺寸会对齐至偶数。文字位置由检查点、轨迹修复与手动修正关键帧共同决定，隐藏主体时不显示。导出的 MP4 暂不保留音轨。</p>
       </aside>
     </section>
   </main>

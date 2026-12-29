@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -24,6 +25,7 @@ import cv2
 from PIL import Image
 from src.rendering.text_overlay import read_timeline, render_video_multi, make_panel, validate_layers, output_dimensions
 from src.tracking.repair import resolve_repairs
+from src.pipelines.media import analysis_dimensions, prepare_proxy
 
 
 HERE = Path(__file__).resolve().parents[2]
@@ -112,19 +114,37 @@ def run_inference(job_id: str) -> None:
         job['state'] = 'running'
         video, output = Path(job['video']), DATA / 'runs' / job_id / 'inference'
         version = job.get('analysis_version', 'v17')
+    started = time.perf_counter()
     try:
+        input_video = video
+        proxy_info = {'requested': 'original', 'used': 'original', 'seconds': 0., 'bytes': 0}
+        if job.get('analysis_mode') == 'proxy':
+            with guard:
+                job['state'] = 'preparing_proxy'
+            proxy_path = output.parent / 'analysis_proxy.mp4'
+            proxy_info = prepare_proxy(video, proxy_path, job['width'], job['height'], job['frames'], job['fps'])
+            if proxy_info['used'] == 'proxy':
+                input_video = proxy_path
+        with guard:
+            job.update(state='running', proxy=proxy_info)
+        inference_started = time.perf_counter()
         script = EXPERIMENTAL_SCRIPT if version == 'v41' else SCRIPT
         if not script.is_file():
             raise FileNotFoundError('找不到推理脚本')
         module = 'src.pipelines.experimental' if version == 'v41' else 'src.pipelines.baseline'
-        command = [sys.executable, '-m', module, str(video), '--output-dir', str(output)]
+        command = [sys.executable, '-m', module, str(input_video), '--output-dir', str(output)]
         if version == 'v41':
             if not experimental_ready():
                 raise FileNotFoundError('实验版所需模型文件不齐全')
             mask, face = experimental_models()
             command += ['--mask-model', str(mask), '--face-model', str(face)]
+        env = os.environ.copy()
+        if job.get('performance_mode') == 'fast':
+            env.update(VIDEO_OPENCV_THREADS='1', VIDEO_REUSE_BACKBONE='1')
+        else:
+            env.update(VIDEO_OPENCV_THREADS='0', VIDEO_REUSE_BACKBONE='0')
         process = subprocess.Popen(command, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                   text=True, bufsize=1)
+                                   text=True, bufsize=1, env=env)
         log = []
         assert process.stdout is not None
         for line in process.stdout:
@@ -135,10 +155,14 @@ def run_inference(job_id: str) -> None:
                     job['checkpoints_seen'] += 1
         if process.wait() != 0:
             raise RuntimeError('推理失败：' + ''.join(log[-8:])[-1200:])
+        analysis_seconds = round(time.perf_counter() - inference_started, 3)
+        preview_started = time.perf_counter()
         rows = read_timeline(output / 'timeline.csv')
         if version == 'v41':
             config = json.loads((output / 'version_config.json').read_text(encoding='utf-8'))
             decoded_frames = int(config['source_frame_count'])
+            if proxy_info['used'] == 'proxy' and decoded_frames != job['frames']:
+                raise RuntimeError('代理分析帧数异常，无法保证导出对齐，请使用原片分析')
             if 0 < decoded_frames <= job['frames']:
                 with guard:
                     job['frames'] = decoded_frames
@@ -148,12 +172,15 @@ def run_inference(job_id: str) -> None:
             with guard:
                 job['state'] = 'preparing_preview'
             preview = DATA / 'runs' / job_id / 'frames'
-            info = create_mov_preview(video, preview, job['frames'], job['fps'], job['width'], job['height'])
+            info = create_mov_preview(input_video, preview, job['frames'], job['fps'], job['width'], job['height'])
             with guard:
                 job['frame_preview'] = info
         with guard:
             job['state'] = 'done'
             job['checkpoints'] = len(rows)
+            job['timings'] = {'proxy_seconds': proxy_info['seconds'], 'analysis_seconds': analysis_seconds,
+                              'preview_seconds': round(time.perf_counter() - preview_started, 3),
+                              'ready_seconds': round(time.perf_counter() - started, 3)}
         save_manifest(job_id)
     except Exception as exc:
         with guard:
@@ -162,18 +189,22 @@ def run_inference(job_id: str) -> None:
         save_manifest(job_id)
 
 
-def run_export(export_id: str, session_id: str, layers: list[dict], repair_plan=None) -> None:
+def run_export(export_id: str, session_id: str, layers: list[dict], repair_plan=None, quality='standard') -> None:
     with guard:
         job = jobs[export_id]
         job['state'] = 'running'
         source = Path(jobs[session_id]['video'])
         timeline = DATA / 'runs' / session_id / 'inference' / 'timeline.csv'
         output = DATA / 'runs' / session_id / f'export_{export_id}.mp4'
+    started = time.perf_counter()
     try:
         def progress(value):
             with guard:
                 job['progress'] = round(value, 3)
-        result = render_video_multi(source, timeline, output, layers, progress=progress, repair_plan=repair_plan)
+        result = render_video_multi(source, timeline, output, layers, progress=progress, repair_plan=repair_plan,
+                                    max_side=None if quality == 'original' else 1080)
+        result['export_seconds'] = round(time.perf_counter() - started, 3)
+        result['export_quality'] = quality
         with guard:
             job.update(state='done', result=result, output=str(output), progress=1.)
     except Exception as exc:
@@ -204,6 +235,14 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path == '/api/upload':
                 version = self.headers.get('X-Analysis-Version', 'v17')
+                mode = self.headers.get('X-Analysis-Mode', 'original')
+                if mode not in ('original', 'proxy'):
+                    raise ValueError('未知的分析模式')
+                performance = self.headers.get('X-Performance-Mode', 'standard')
+                if performance not in ('standard', 'fast'):
+                    raise ValueError('未知的执行模式')
+                if performance == 'fast' and version != 'v41':
+                    raise ValueError('实验加速目前只开放给 v41')
                 if version not in ('v17', 'v41'):
                     return self.json_response({'error': '未知的分析版本'}, 400)
                 if version == 'v41' and not experimental_ready():
@@ -237,7 +276,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError('视频无法读取，请换一个 MP4 或 MOV 文件')
                 with guard:
                     jobs[job_id] = {'id': job_id, 'kind': 'inference', 'state': 'queued',
-                                    'analysis_version': version,
+                                    'analysis_version': version, 'analysis_mode': mode, 'performance_mode': performance,
                                     'name': Path(name).name[:120], 'video': str(dest),
                                     'frames': frames, 'fps': fps, 'width': width, 'height': height,
                                     'checkpoints_seen': 0}
@@ -276,17 +315,20 @@ class Handler(BaseHTTPRequestHandler):
                 if path == '/api/track-repair':
                     return self.json_response(repaired)
                 rows = repaired['timeline']
-                scale = min(1., 960 / max(session['width'], session['height']))
+                aw, ah = analysis_dimensions(session['width'], session['height'])
+                quality = request.get('export_quality', 'standard')
+                if quality not in ('standard', 'original'):
+                    raise ValueError('未知的导出分辨率')
                 raw_layers = request.get('layers') if 'layers' in request else [request]
                 layers = validate_layers(raw_layers, rows, session['frames'],
-                    round(session['width'] * scale), round(session['height'] * scale))
+                    aw, ah)
                 for layer in layers:
                     make_panel(layer['text'], *output_dimensions(session['width'], session['height']), layer['style'])
                 export_id = uuid.uuid4().hex[:12]
                 with guard:
                     jobs[export_id] = {'id': export_id, 'kind': 'export', 'state': 'queued',
                                        'progress': 0., 'session_id': session_id}
-                export_queue.submit(run_export, export_id, session_id, layers, repaired['repair_plan'])
+                export_queue.submit(run_export, export_id, session_id, layers, repaired['repair_plan'], quality)
                 return self.json_response({'job_id': export_id}, 202)
             self.json_response({'error': '未知操作'}, 404)
         except (ValueError, json.JSONDecodeError) as exc:
@@ -376,13 +418,20 @@ class Handler(BaseHTTPRequestHandler):
                 rows = read_timeline(DATA / 'runs' / session_id / 'inference' / 'timeline.csv')
                 repaired = resolve_repairs(rows, None, job['fps'])
                 w, h = job['width'], job['height']
-                scale = min(1., 960 / max(w, h))
+                aw, ah = analysis_dimensions(w, h)
                 return self.json_response({'id': session_id, 'name': job['name'],
                                            'analysis_version': job.get('analysis_version', 'v17'),
                                            'fps': job['fps'], 'frames': job['frames'],
-                                           'width': w, 'height': h, 'analysis_width': round(w * scale),
-                                           'analysis_height': round(h * scale), **repaired,
-                                           'video_url': f'/api/video/{session_id}',
+                                           'width': w, 'height': h, 'analysis_width': aw,
+                                           'analysis_height': ah, **repaired,
+                                           'analysis_mode': job.get('analysis_mode', 'original'),
+                                           'performance_mode': job.get('performance_mode', 'standard'),
+                                           'proxy': job.get('proxy'), 'timings': job.get('timings'),
+                                           'export_sizes': {'standard': output_dimensions(w, h),
+                                                            'original': output_dimensions(w, h, None)},
+                                           'video_url': f'/api/preview-video/{session_id}' if job.get('proxy', {}).get('used') == 'proxy' and
+                                           (DATA / 'runs' / session_id / 'analysis_proxy.mp4').is_file() else f'/api/video/{session_id}',
+                                           'original_video_url': f'/api/video/{session_id}',
                                            'frame_preview': job.get('frame_preview')})
             if path.startswith('/api/frame/'):
                 parts = path.split('/')
@@ -395,7 +444,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not info or frame >= job['frames'] or (frame % info['stride'] and frame != job['frames'] - 1):
                     return self.json_response({'error': '预览帧不存在'}, 404)
                 return self.send_file(DATA / 'runs' / session_id / 'frames' / f'f{frame:06d}.jpg', 'image/jpeg')
-            if path.startswith('/api/video/'):
+            if path.startswith(('/api/video/', '/api/preview-video/')):
                 session_id = path.rsplit('/', 1)[-1]
                 with guard:
                     job = dict(jobs.get(session_id, {}))
@@ -403,6 +452,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json_response({'error': '视频不存在'}, 404)
                 if job.get('frame_preview'):
                     return self.json_response({'error': 'MOV 使用逐帧预览'}, 404)
+                if path.startswith('/api/preview-video/'):
+                    if job.get('proxy', {}).get('used') != 'proxy':
+                        return self.json_response({'error': '代理视频不存在'}, 404)
+                    proxy = DATA / 'runs' / session_id / 'analysis_proxy.mp4'
+                    if proxy.is_file():
+                        return self.send_file(proxy, 'video/mp4')
                 return self.send_file(Path(job['video']), 'video/mp4')
             if path.startswith('/api/download/'):
                 export_id = path.rsplit('/', 1)[-1]

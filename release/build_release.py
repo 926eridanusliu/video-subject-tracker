@@ -14,7 +14,7 @@ PREFIX = "video-subject-tracker-local-v17/"
 FILES = [
     "server.py", "requirements.txt", "models/editorial_v1.pt",
     "app/__init__.py", "app/backend/__init__.py", "app/backend/server.py",
-    "src/__init__.py", "src/pipelines/__init__.py", "src/pipelines/baseline.py",
+    "src/__init__.py", "src/pipelines/__init__.py", "src/pipelines/baseline.py", "src/pipelines/media.py",
     "src/recommendation/__init__.py", "src/recommendation/visual_features.py",
     "src/recommendation/ranker.py", "src/recommendation/editorial_model.py",
     "src/recommendation/online_decision.py", "src/tracking/__init__.py",

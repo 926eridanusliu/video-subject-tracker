@@ -15,6 +15,8 @@ import os
 import re
 import sys
 import traceback
+import time
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -32,7 +34,8 @@ HERE = Path(__file__).resolve().parents[2]
 WORK = Path(os.environ.get("EDITORIAL_WORK_ROOT", str(HERE / "data")))
 ROOT = HERE
 sys.path.insert(0, str(ROOT))
-from src.recommendation.visual_features import encode_frame
+from src.pipelines.media import black_fraction
+from src.recommendation.visual_features import encode_frame, detect_with_features
 from src.recommendation.ranker import candidate_geometry
 from src.recommendation.editorial_model import EditorialNet
 from src.recommendation.online_decision import output as model_output, overlap
@@ -500,13 +503,13 @@ def causal_history(box, area, width, height, time_s, past):
             max([area] + [x[1] for x in seen]), 1.0]
 
 
-def feature_data(detector, weights, frame, items, time_s, past):
+def feature_data(detector, weights, frame, items, time_s, past, cached=None):
     image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     width, height = image.size
     boxes = [item["box"] for item in items]
     box_rows = [dict(zip(("x1", "y1", "x2", "y2"), box)) for box in boxes]
     with torch.inference_mode():
-        vectors = encode_frame(detector, weights, image, box_rows)
+        vectors = encode_frame(detector, weights, image, box_rows, cached=cached)
     scene = vectors[-1]
     features = []
     for j, item in enumerate(items):
@@ -721,12 +724,12 @@ def appearance(track, frame):
     return float(np.dot(current, track["signature"]))
 
 
-def visual_carry_similarity(detector, weights, frame, track):
+def visual_carry_similarity(detector, weights, frame, track, cached=None):
     box = track["box"]
     row = dict(zip(("x1", "y1", "x2", "y2"), box))
     image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
     with torch.inference_mode():
-        vector = encode_frame(detector, weights, image, [row])[0]
+        vector = encode_frame(detector, weights, image, [row], cached=cached)[0]
     return float(torch.dot(vector, track["visual_signature"]))
 
 
@@ -1361,6 +1364,16 @@ def checkpoints(fps, frame_count, interval_s, last_index):
 
 def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
         explicit_model: Path | None, mask_weights_path: Path, face_weights_path: Path):
+    started = time.perf_counter()
+    stage_times = defaultdict(float)
+    counts = defaultdict(int)
+    def measured(name, fn, *args, **kwargs):
+        began = time.perf_counter()
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            stage_times[name] += time.perf_counter() - began
+            counts[name] += 1
     if not video.is_file():
         raise FileNotFoundError(video)
     if interval_s <= 0:
@@ -1392,6 +1405,11 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
     final_index = frame_count - 1 if until_s is None else min(frame_count - 1, int(math.floor(until_s * fps + 1e-8)))
     schedule = checkpoints(fps, frame_count, interval_s, final_index)
     torch.set_num_threads(4)
+    opencv_threads = int(os.environ.get("VIDEO_OPENCV_THREADS", "0"))
+    if opencv_threads < 0:
+        raise ValueError("VIDEO_OPENCV_THREADS must be nonnegative")
+    if opencv_threads:
+        cv2.setNumThreads(opencv_threads)
     cv2.setRNGSeed(RULES["opencv_rng_seed"])
     checkpoint = torch.load(weights_path, map_location="cpu", weights_only=False)
     net = EditorialNet().eval()
@@ -1410,7 +1428,11 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
     if face_sha != FACE_SHA256:
         raise ValueError(f"Unexpected YuNet checkpoint: {face_sha}")
     face_model = cv2.FaceDetectorYN.create(str(face_weights_path), "", (320, 320), .7, .3, 5000)
+    reuse_backbone = os.environ.get("VIDEO_REUSE_BACKBONE", "0") == "1"
     version = {
+        "reuse_backbone": reuse_backbone,
+        "opencv_threads_requested": opencv_threads or None,
+        "opencv_threads_reported": cv2.getNumThreads(),
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
         "source_video": str(video), "source_sha256": source_hash,
         "source_fps": fps, "source_frame_count": frame_count,
@@ -1453,6 +1475,7 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
     social_ui_seen, cat_anchor = False, None
     log(f"START video={video} sha256={source_hash} fps={fps} frames={frame_count} "
         f"reported_frames={reported_frame_count} through={final_index} checkpoints={len(schedule)}")
+    stage_times["startup"] = time.perf_counter() - started
     try:
         with timeline_path.open("x", newline="", encoding="utf-8") as timeline_stream, \
                 candidate_path.open("x", newline="", encoding="utf-8") as candidate_stream:
@@ -1461,7 +1484,7 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
             timeline_writer.writeheader()
             candidate_writer.writeheader()
             for frame_index in range(final_index + 1):
-                ok, original = cap.read()
+                ok, original = measured("decode", cap.read)
                 if not ok:
                     log(f"READ_FAILURE frame={frame_index}")
                     for pending in sorted(i for i in schedule if i >= frame_index):
@@ -1471,8 +1494,8 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                                    error=f"frame {frame_index} unreadable", is_video_end=pending == frame_count - 1)
                         timeline_writer.writerow(row)
                     break
-                frame = resize(original)
-                near_black = float((frame.max(axis=2) < 8).mean()) > RULES["near_black_fraction_min"]
+                frame = measured("resize", resize, original)
+                near_black = measured("black_check", black_fraction, frame) > RULES["near_black_fraction_min"]
                 if near_black:
                     for track in tracks:
                         if track["alive"]:
@@ -1485,7 +1508,7 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                             if not track.get("tracker_ok", True):
                                 continue
                             try:
-                                good, box = track["tracker"].update(frame)
+                                good, box = measured("tracker_update", track["tracker"].update, frame)
                             except Exception as exc:
                                 good, box = False, None
                                 log(f"TRACK_UPDATE_ERROR frame={frame_index} track={track['id']} {type(exc).__name__}: {exc}")
@@ -1499,7 +1522,11 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                                 lost_since_checkpoint.append(track["id"] + ":tracker_lost")
                 if frame_index not in schedule:
                     continue
+                checkpoint_started = time.perf_counter()
+                previous_stage_sum = sum(stage_times.values())
+                counts["checkpoint"] += 1
                 time_s = frame_index / fps
+                cached_features = None
                 error = ""
                 init_errors = []
                 raw_model_selected_ids = []
@@ -1518,11 +1545,21 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                         # an uninitialized local on the first frame.
                         data = {"features": []}
                     else:
+                        detector_started = time.perf_counter()
                         image = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
                         with torch.inference_mode():
-                            pred = detector([weights.transforms()(image)])[0]
-                        items = proposals(pred, frame, detector, weights.transforms()(image), weights, tracks)
-                        items, mask_ids, mask_suppressed = add_mask_candidates(items, frame, mask_model, tracks)
+                            tensor = weights.transforms()(image)
+                            if reuse_backbone:
+                                pred, cached_features = detect_with_features(detector, tensor)
+                            else:
+                                pred = detector([tensor])[0]
+                        stage_times["fasterrcnn_full"] += time.perf_counter() - detector_started
+                        counts["fasterrcnn_full"] += 1
+                        items = measured("proposal_generation", proposals, pred, frame, detector,
+                                         weights.transforms()(image), weights, tracks)
+                        items, mask_ids, mask_suppressed = measured("maskrcnn_fusion", add_mask_candidates,
+                            items, frame, mask_model, tracks)
+                        rescue_started = time.perf_counter()
                         items, face_ids = add_face_candidates(items, frame, face_model, tracks)
                         whole_cat = part_whole_cat_candidate(items, frame)
                         if whole_cat is not None and len(items) < RULES["candidate_cap"]:
@@ -1567,8 +1604,11 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                                 and box_coverage(item["box"], whole["box"]) >= .90)
                         eligible_items = [item for item in eligible_items
                                           if item["id"] not in replacement_ids]
-                        data = feature_data(detector, weights, frame, items, time_s, past)
-                        scores, branch_scores = model_scores(net, data)
+                        stage_times["face_rescue_preselection"] += time.perf_counter() - rescue_started
+                        counts["face_rescue_preselection"] += 1
+                        data = measured("roi_features", feature_data, detector, weights, frame, items,
+                                        time_s, past, cached=cached_features)
+                        scores, branch_scores = measured("ranker", model_scores, net, data)
                         for item, score in zip(items, scores):
                             item["editorial_score"] = float(score)
                         if social_ui_seen:
@@ -1973,7 +2013,8 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                                  overlap(track["last_verified_box"], item["box"]) >= .1)
                                 and identity_conflict(track, item, data) for item in items)
                             if (not competing_identity and
-                                    visual_carry_similarity(detector, weights, frame, track)
+                                    measured("roi_carry", visual_carry_similarity, detector, weights, frame, track,
+                                             cached=cached_features)
                                     >= RULES["carry_visual_similarity_min"]):
                                 carry_ids.append(track["id"])
                     hidden_ids = [tid for tid in hidden_ids if tid not in carry_ids]
@@ -2065,8 +2106,18 @@ def run(video: Path, output_dir: Path, interval_s: float, until_s: float | None,
                 log(f"CHECKPOINT frame={frame_index} t={time_s:.3f}s decision={row['decision']} "
                     f"online={row['online_recommended_candidate_ids']} tracks={row['online_track_ids']} "
                     f"candidates={row['candidate_count']} error={error}")
+                checkpoint_elapsed = time.perf_counter() - checkpoint_started
+                stage_times["checkpoint_other"] += max(0., checkpoint_elapsed - (sum(stage_times.values()) - previous_stage_sum))
     finally:
         cap.release()
+    elapsed = time.perf_counter() - started
+    stage_times["unattributed"] = max(0., elapsed - sum(stage_times.values()))
+    (output_dir / "performance.json").write_text(json.dumps({
+        "seconds": {k: round(v, 6) for k, v in stage_times.items()},
+        "counts": dict(counts), "total_seconds": round(elapsed, 6), "reuse_backbone": reuse_backbone,
+        "opencv_threads_requested": opencv_threads or None,
+        "opencv_threads_reported": cv2.getNumThreads(),
+    }, indent=2), encoding="utf-8")
     log("END")
     return output_dir
 

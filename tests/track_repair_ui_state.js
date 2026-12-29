@@ -42,6 +42,7 @@ global.document={body:new Element(),getElementById(id){
   if(!dom.has(id))dom.set(id,new Element());return dom.get(id);
 },createElement:tag=>new Element(tag),querySelector:()=>new Element()};
 global.Option=Option;
+document.getElementById('export-quality').append(new Option('standard','standard'),new Option('original','original'));
 global.window=global;global.addEventListener=()=>{};
 global.location={pathname:'/',search:''};
 global.history={replaceState(){}};
@@ -70,6 +71,9 @@ const check=code=>assert.ok(run(code),code);
 (async()=>{
   global.testSession=JSON.parse(JSON.stringify(payload.session));
   await run('session=testSession;showSession()');
+  check('isHighResolution(3840,2160)&&isHighResolution(2160,3840)&&!isHighResolution(1080,1920)');
+  run(`v41Available=true;fileDimensions={width:3840,height:2160};updateFileAdvice();ui.useRecommendedMode.fire('click')`);
+  check("ui.engine.value==='v41'&&ui.mode.value==='original'&&ui.performance.value==='fast'&&!ui.performance.disabled");
   run(`choose('T002'); active().text='Second';active().style.text_color='#ee8844';
          choose('T003');active().text='Other';
          choose('T001');active().text='Primary';active().style.font_size=44;
